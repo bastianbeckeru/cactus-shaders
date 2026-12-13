@@ -1,0 +1,8 @@
+option.TORCH_WARMTH=Torch Warmth
+option.TORCH_WARMTH.comment=How warm torches, lanterns and other light sources look. 0 is vanilla.
+option.SUN_WARMTH=Sun Warmth
+option.SUN_WARMTH.comment=Warm daylight, golden at sunrise and sunset. 0 is vanilla.
+option.SUN_SIDE_LIGHT=Sun Side Light
+option.SUN_SIDE_LIGHT.comment=Faces turned toward the sun look brighter. 0 is vanilla.
+option.MOON_COOL=Cool Moonlight
+option.MOON_COOL.comment=Bluer nights, so torches stand out. 0 is vanilla.

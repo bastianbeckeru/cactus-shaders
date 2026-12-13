@@ -1,0 +1,8 @@
+option.TORCH_WARMTH=Calidez de antorchas
+option.TORCH_WARMTH.comment=Qué tan cálidas se ven las antorchas, faroles y otras fuentes de luz. 0 es vanilla.
+option.SUN_WARMTH=Calidez del sol
+option.SUN_WARMTH.comment=Luz de día cálida, dorada al amanecer y al atardecer. 0 es vanilla.
+option.SUN_SIDE_LIGHT=Luz lateral del sol
+option.SUN_SIDE_LIGHT.comment=Las caras que miran al sol se ven más iluminadas. 0 es vanilla.
+option.MOON_COOL=Luna fría
+option.MOON_COOL.comment=Noches más azuladas, para que las antorchas destaquen. 0 es vanilla.

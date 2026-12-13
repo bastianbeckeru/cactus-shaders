@@ -11,17 +11,25 @@
 //Declare GL version.
 #version 120
 
+#include "/lib/settings.glsl"
+#include "/lib/warm_light.glsl"
+
 //Get Entity id.
 attribute float mc_Entity;
 
 //Model * view matrix and it's inverse.
 uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
+//Sun position in view space and 0-1 rain amount.
+uniform vec3 sunPosition;
+uniform float rainStrength;
 
 //Pass vertex information to fragment shader.
 varying vec4 color;
 varying vec2 coord0;
 varying vec2 coord1;
+//Pixel: warm sun/moon tint and directional brightness for sky-lit surfaces.
+varying vec3 sun;
 
 void main()
 {
@@ -46,4 +54,7 @@ void main()
     //Output diffuse and lightmap texture coordinates to fragment shader.
     coord0 = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
     coord1 = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
+
+    //Pixel: warm sun term, applied in the fragment shader according to sky exposure.
+    sun = sunTerm(normal, sunPosition, gbufferModelViewInverse, rainStrength);
 }

@@ -11,6 +11,9 @@
 //Declare GL version.
 #version 120
 
+#include "/lib/settings.glsl"
+#include "/lib/warm_light.glsl"
+
 //Diffuse (color) texture.
 uniform sampler2D texture;
 //Lighting from day/night + shadows + light sources.
@@ -28,11 +31,14 @@ varying vec4 color;
 //Diffuse and lightmap texture coordinates.
 varying vec2 coord0;
 varying vec2 coord1;
+//Pixel: warm sun/moon tint from the vertex shader.
+varying vec3 sun;
 
 void main()
 {
     //Combine lightmap with blindness.
-    vec3 light = (1.-blindness) * texture2D(lightmap,coord1).rgb;
+    //Pixel: vanilla lightmap with warm torches and sun.
+    vec3 light = (1.-blindness) * warmLight(lightmap, coord1, sun);
     //Sample texture times lighting.
     vec4 col = color * vec4(light,1) * texture2D(texture,coord0);
     //Apply entity flashes.
