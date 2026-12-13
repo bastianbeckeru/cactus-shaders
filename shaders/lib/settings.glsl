@@ -12,3 +12,20 @@
 
 // How much moonlight pulls toward cool blue, so torches read warmer at night (0 = vanilla).
 #define MOON_COOL 0.5 // [0.0 0.25 0.5 0.75 1.0]
+
+// Sun shadows. Turning them off also skips the shadow pass entirely (see shaders.properties).
+#define SHADOWS
+// Shadow edge softness: 1 = one filtered sample (cheapest), 2 = four filtered samples (softer).
+#define SHADOW_FILTER 2 // [1 2]
+// How dark shadowed ground gets compared to direct sun (0 = no visible shadow).
+#define SHADOW_DARKNESS 0.3 // [0.15 0.2 0.25 0.3 0.35 0.4 0.5]
+// Mobs, players and dropped items cast shadows.
+#define SHADOW_ENTITIES
+
+// Shadow map size in texels and how far shadows reach, in blocks. Read by Iris.
+const int shadowMapResolution = 2048; // [1024 1536 2048 3072]
+const float shadowDistance = 80.0; // [48.0 64.0 80.0 96.0 128.0]
+// Only render shadow casters within shadowDistance: keeps the shadow pass cheap.
+const float shadowDistanceRenderMul = 1.0;
+// Hardware depth comparison with bilinear filtering on shadowtex0.
+const bool shadowHardwareFiltering = true;

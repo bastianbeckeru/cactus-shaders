@@ -1,0 +1,22 @@
+// Pixel: shadow pass. Renders shadow casters from the sun into a distorted shadow map.
+#version 120
+
+#include "/lib/settings.glsl"
+#include "/lib/shadow_space.glsl"
+
+attribute float mc_Entity;
+
+varying vec4 color;
+varying vec2 coord0;
+
+void main()
+{
+    gl_Position = ftransform();
+    gl_Position.xyz = distortShadow(gl_Position.xyz);
+
+    // Water does not cast shadows: push it outside the clip volume.
+    if (mc_Entity == 2.0) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
+
+    color = gl_Color;
+    coord0 = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
+}

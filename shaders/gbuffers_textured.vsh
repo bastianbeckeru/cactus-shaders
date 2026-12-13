@@ -13,6 +13,9 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/warm_light.glsl"
+#ifdef SHADOWS
+#include "/lib/shadow_space.glsl"
+#endif
 
 //Get Entity id.
 attribute float mc_Entity;
@@ -23,6 +26,12 @@ uniform mat4 gbufferModelViewInverse;
 //Sun position in view space and 0-1 rain amount.
 uniform vec3 sunPosition;
 uniform float rainStrength;
+#ifdef SHADOWS
+//Pixel: shadow space matrices and light direction (sun by day, moon by night), view space.
+uniform mat4 shadowModelView;
+uniform mat4 shadowProjection;
+uniform vec3 shadowLightPosition;
+#endif
 
 //Pass vertex information to fragment shader.
 varying vec4 color;
@@ -30,6 +39,11 @@ varying vec2 coord0;
 varying vec2 coord1;
 //Pixel: warm sun/moon tint and directional brightness for sky-lit surfaces.
 varying vec3 sun;
+#ifdef SHADOWS
+//Pixel: undistorted shadow clip position; x = N·L, y = daylight (0 at night or in rain).
+varying vec3 shadowClip;
+varying vec2 sunInfo;
+#endif
 
 void main()
 {
@@ -56,5 +70,18 @@ void main()
     coord1 = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
 
     //Pixel: warm sun term, applied in the fragment shader according to sky exposure.
-    sun = sunTerm(normal, sunPosition, gbufferModelViewInverse, rainStrength);
+    vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    sun = sunTerm(normal, sunDir, rainStrength);
+
+#ifdef SHADOWS
+    //Pixel: shadow lookup position, pushed out along the normal by about 1.5 shadow texels
+    //so surfaces do not shadow themselves (shadow acne).
+    vec3 lightDir = normalize(mat3(gbufferModelViewInverse) * shadowLightPosition);
+    sunInfo = vec2(dot(normal, lightDir), daylight(sunDir, rainStrength));
+
+    vec4 sc = shadowProjection * (shadowModelView * vec4(pos, 1.0));
+    float texel = 2.0 * shadowDistance / float(shadowMapResolution);
+    float bias = 1.5 * texel * shadowDistortFactor(sc.xy) + 0.02;
+    shadowClip = (shadowProjection * (shadowModelView * vec4(pos + normal * bias, 1.0))).xyz;
+#endif
 }

@@ -5,7 +5,8 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (sk
 ## Features
 
 - **Warm lighting**: torches and other block light pull toward warm orange; daylight toward soft warm white, golden at sunrise and sunset; moonlight slightly cool so torches stand out. Faces turned toward the sun are a bit brighter.
-- **Cheap**: no shadow pass and no extra fullscreen passes. The lighting costs a few multiplies per vertex and two extra lightmap reads per pixel.
+- **Soft sun shadows**: a small distorted shadow map (2048, 80 blocks by default) applied in the same pass as the lighting. Shadowed ground reads the vanilla lightmap at a dimmer sky level and takes a cool tint, so sunlit areas feel warmer. Shadows fade out at night, in rain and near the edge of the map.
+- **Cheap**: no extra fullscreen passes. Turning shadows off skips the shadow pass entirely.
 
 Every effect has a slider in the shader options screen; 0 means vanilla.
 
