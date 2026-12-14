@@ -10,9 +10,9 @@ varying vec4 color;
 varying vec2 coord0;
 varying float solid;
 
+//No color targets: the pass writes depth only, so no shadowcolor buffer is written every frame.
+/* DRAWBUFFERS: */
 void main()
 {
-    vec4 col = color * texture2D(texture, coord0);
-    if (col.a < 0.1 && solid < 0.5) discard;
-    gl_FragData[0] = col;
+    if (solid < 0.5 && color.a * texture2D(texture, coord0).a < 0.1) discard;
 }

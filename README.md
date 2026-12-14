@@ -10,7 +10,7 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (sk
 - **Atmosphere**: vanilla fog eased with a smooth curve, plus a light distance haze toward the sky color (none in caves); at sunrise and sunset the fog warms toward the sun.
 - **Water**: a tiny deferred pass copies the opaque scene (one texture read), so water is drawn opaque and computes what shows through it: the bottom, refracted by the ripples and absorbed with depth (clear at the shore, dark teal in deep water), plus a reflection of the shore and sky from that copy (one sample, "flipped image") with a zenith-weighted sky fallback, a sun and moon highlight, and ripples from a tileable slope texture (`tools/gen_water_noise.py`) that flatten at grazing angles. Glass, ice and other translucents are untouched.
 - **Color grade**: exposure, soft tonemap, gentle contrast, vibrance, warm white balance and a subtle vignette, in the existing final pass.
-- **Cheap**: one extra fullscreen pass, a plain copy for the water. Turning shadows off skips the shadow pass entirely.
+- **Cheap**: one extra fullscreen pass, a plain copy for the water. Scene buffers use a compact 4-byte HDR format, shadows use an adaptive filter (eight taps only in penumbras), the shadow pass writes depth only, and per-frame sun values are computed once on the CPU. Turning shadows off skips the shadow pass entirely.
 
 Sky, clouds, sun and moon keep their vanilla shapes and textures. Every effect has a slider in the shader options screen.
 
