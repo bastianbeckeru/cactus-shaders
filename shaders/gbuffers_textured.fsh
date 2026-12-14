@@ -13,6 +13,7 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/warm_light.glsl"
+#include "/lib/atmosphere.glsl"
 #ifdef SHADOWS
 #include "/lib/shadows.glsl"
 #endif
@@ -28,6 +29,9 @@ uniform vec4 entityColor;
 uniform float blindness;
 //0 = default, 1 = water, 2 = lava.
 uniform int isEyeInWater;
+//Pixel: render distance in blocks and smoothed sky/block light at the camera (0-240).
+uniform float far;
+uniform ivec2 eyeBrightnessSmooth;
 
 //Vertex color.
 varying vec4 color;
@@ -36,6 +40,7 @@ varying vec2 coord0;
 varying vec2 coord1;
 //Pixel: warm sun/moon tint from the vertex shader.
 varying vec3 sun;
+varying vec3 fogColor;
 #ifdef SHADOWS
 varying vec3 shadowClip;
 varying vec2 sunInfo;
@@ -58,12 +63,17 @@ void main()
     //Apply entity flashes.
     col.rgb = mix(col.rgb,entityColor.rgb,entityColor.a);
 
-    //Calculate fog intensity in or out of water.
-    float fog = (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):
-    clamp((gl_FogFragCoord-gl_Fog.start) * gl_Fog.scale, 0., 1.);
-
-    //Apply the fog.
-    col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
+    //Underwater and in lava: vanilla fog. Otherwise Pixel's eased fog plus distance haze.
+    if (isEyeInWater > 0)
+    {
+        float fog = 1.-exp(-gl_FogFragCoord * gl_Fog.density);
+        col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
+    }
+    else
+    {
+        float skyAtEye = float(eyeBrightnessSmooth.y) / 240.0;
+        col.rgb = applyAtmosphere(col.rgb, gl_FogFragCoord, far, skyAtEye, fogColor);
+    }
 
     //Output the result.
     gl_FragData[0] = col;

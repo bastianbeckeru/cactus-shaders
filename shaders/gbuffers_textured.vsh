@@ -13,6 +13,7 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/warm_light.glsl"
+#include "/lib/atmosphere.glsl"
 #ifdef SHADOWS
 #include "/lib/shadow_space.glsl"
 #endif
@@ -39,6 +40,8 @@ varying vec2 coord0;
 varying vec2 coord1;
 //Pixel: warm sun/moon tint and directional brightness for sky-lit surfaces.
 varying vec3 sun;
+//Pixel: vanilla fog color, warmed when looking toward a low sun.
+varying vec3 fogColor;
 #ifdef SHADOWS
 //Pixel: undistorted shadow clip position; x = N·L, y = daylight (0 at night or in rain).
 varying vec3 shadowClip;
@@ -72,6 +75,12 @@ void main()
     //Pixel: warm sun term, applied in the fragment shader according to sky exposure.
     vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
     sun = sunTerm(normal, sunDir, rainStrength);
+
+    //Pixel: golden fog toward the sun at sunrise and sunset.
+    float day = smoothstep(-0.05, 0.15, sunDir.y);
+    float golden = day * (1.0 - smoothstep(0.10, 0.45, sunDir.y)) * (1.0 - rainStrength);
+    float toSun = max(dot(normalize(pos), sunDir), 0.0);
+    fogColor = gl_Fog.color.rgb * mix(vec3(1.0), GOLDEN_FOG, golden * toSun * toSun * SUN_WARMTH);
 
 #ifdef SHADOWS
     //Pixel: shadow lookup position, pushed out along the normal by about 1.5 shadow texels

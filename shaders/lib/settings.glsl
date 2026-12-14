@@ -32,3 +32,18 @@ const float shadowDistance = 80.0; // [48.0 64.0 80.0 96.0 128.0]
 const float shadowDistanceRenderMul = 1.0;
 // Hardware depth comparison with bilinear filtering on shadowtex0.
 const bool shadowHardwareFiltering = true;
+
+// Distance haze: far terrain fades softly into the sky color before vanilla fog kicks in (0 = vanilla).
+#define HAZE_STRENGTH 0.35 // [0.0 0.15 0.25 0.35 0.5 0.65]
+// Vanilla fog edge eased with a smooth curve instead of a straight ramp.
+#define SMOOTH_FOG
+
+// Final color grade, applied in the existing final pass (no extra pass).
+// S-curve contrast (0 = vanilla).
+#define CONTRAST 0.25 // [0.0 0.1 0.2 0.25 0.3 0.4 0.5]
+// Saturation boost that favors dull colors, so already vivid ones do not clip (0 = vanilla).
+#define VIBRANCE 0.25 // [0.0 0.1 0.2 0.25 0.3 0.4 0.5]
+// Slight warm white balance over the whole image (0 = vanilla).
+#define GRADE_WARMTH 0.5 // [0.0 0.25 0.5 0.75 1.0]
+// Darkens the screen corners (0 = off).
+#define VIGNETTE 0.2 // [0.0 0.1 0.2 0.3 0.4]
