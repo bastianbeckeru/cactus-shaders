@@ -3,6 +3,7 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/sun.glsl"
+#include "/lib/color_space.glsl"
 
 uniform float blindness;
 uniform int isEyeInWater;
@@ -28,5 +29,6 @@ void main()
         col.rgb += sunHaloColor(sunDir.y, rainStrength) * halo * SUN_GLOW;
     }
 
-    gl_FragData[0] = col * vec4(vec3(1.-blindness),1);
+    //Linear output; the final pass converts back to sRGB.
+    gl_FragData[0] = vec4(toLinear(col.rgb * (1.-blindness)), col.a);
 }

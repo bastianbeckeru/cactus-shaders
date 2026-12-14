@@ -11,6 +11,8 @@
 //Declare GL version.
 #version 120
 
+#include "/lib/color_space.glsl"
+
 //Diffuse (color) texture.
 uniform sampler2D texture;
 
@@ -39,5 +41,6 @@ void main()
     col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
 
     //Output the result.
-    gl_FragData[0] = col;
+    //Pixel: linear output; the final pass converts back to sRGB.
+    gl_FragData[0] = vec4(toLinear(col.rgb), col.a);
 }

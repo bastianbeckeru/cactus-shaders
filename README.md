@@ -4,14 +4,14 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (sk
 
 ## Features
 
-- **Warm lighting**: torches and other block light pull toward warm orange; daylight toward soft warm white, golden at sunrise and sunset; moonlight slightly cool so torches stand out. Faces turned toward the sun are a bit brighter.
-- **Soft sun shadows**: a small distorted shadow map (2048, 80 blocks by default) applied in the same pass as the lighting. Shadowed ground reads the vanilla lightmap at a dimmer sky level and takes a cool tint, so sunlit areas feel warmer. Shadows fade out at night, in rain and near the edge of the map.
+- **Lighting v2**: direct sunlight (warm, follows the real sun direction, shadowed) plus cool sky light that fills shadows plus warm block light, computed in linear HDR and compressed with a soft tonemap in the final pass. Vanilla's lightmap still drives block light, so the brightness setting, night vision, the darkness effect and Nether/End ambient keep working.
+- **Soft sun shadows**: a small distorted shadow map (2048, 80 blocks by default) with an 8-tap filter, applied in the same pass as the lighting. Leaves cast solid shadows. Shadows fade out at night, in rain and near the edge of the map.
+- **Sun**: a warm halo in the sky around the vanilla square sun, golden at sunrise and sunset. Looking at an unblocked sun dazzles: the image darkens and a soft glare spreads around it.
 - **Atmosphere**: vanilla fog eased with a smooth curve, plus a light distance haze toward the sky color (none in caves); at sunrise and sunset the fog warms toward the sun.
-- **Sun**: a warm halo in the sky around the vanilla square sun, golden at sunrise and sunset. Looking at an unblocked sun dazzles: the image darkens and a soft glare spreads around it (sun visibility comes from 5 depth reads per screen corner, not per pixel).
-- **Color grade**: warm white balance, vibrance, gentle S-curve contrast and a subtle vignette, in the existing final pass.
+- **Color grade**: exposure, soft tonemap, gentle contrast, vibrance, warm white balance and a subtle vignette, in the existing final pass.
 - **Cheap**: no extra fullscreen passes. Turning shadows off skips the shadow pass entirely.
 
-Every effect has a slider in the shader options screen; 0 means vanilla.
+Sky, clouds, sun and moon keep their vanilla shapes and textures. Every effect has a slider in the shader options screen.
 
 ## Install for development
 

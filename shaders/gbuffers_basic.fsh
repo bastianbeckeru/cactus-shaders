@@ -11,6 +11,8 @@
 //Declare GL version.
 #version 120
 
+#include "/lib/color_space.glsl"
+
 //0-1 amount of blindness.
 uniform float blindness;
 //0 = default, 1 = water, 2 = lava.
@@ -31,5 +33,6 @@ void main()
     col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
 
     //Output the result.
-    gl_FragData[0] = col * vec4(vec3(1.-blindness),1);
+    //Pixel: linear output; the final pass converts back to sRGB.
+    gl_FragData[0] = vec4(toLinear(col.rgb * (1.-blindness)), col.a);
 }
