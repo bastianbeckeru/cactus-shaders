@@ -191,12 +191,40 @@ void main()
         }
         else if (isEyeInWater == 1)
         {
-            //From below: the world above shows only through a cone around straight up (Snell's
-            //window, ~49 degrees). Outside it the surface mirrors the water below: deep teal.
-            //The final pass adds the fog between the camera and the surface.
-            float window = smoothstep(0.55, 0.75, abs(dot(viewDir, n)));
+            //From below: the world above shows through the surface (refracted by the ripples);
+            //at grazing angles the surface turns into a mirror of the water below (total internal
+            //reflection, softened so the world above stays visible). The final pass adds the fog
+            //between the camera and the surface.
+            vec3 nd = (dot(n, viewDir) > 0.0) ? -n : n;
+            float cosI = -dot(viewDir, nd);
+            float R = mix(0.03, 1.0, 1.0 - smoothstep(0.3, 0.7, cosI));
+
             vec3 deep = underwaterColor(skyColor, float(eyeBrightnessSmooth.y) / 240.0);
-            col = mix(deep * 0.7, behind, window);
+            vec3 refl = deep;
+#ifdef WATER_SCENE_REFLECTION
+            //Mirror image of the underwater scene, one sample like the reflection from above.
+            //Skipped where the sample would show something above the water or the sky.
+            const float REACH = 16.0;
+            vec3 r = reflect(viewDir, nd);
+            vec3 target = worldPos + r * REACH;
+            vec4 clip = gbufferProjection * (gbufferModelView * vec4(target, 1.0));
+            if (clip.w > 0.0)
+            {
+                vec2 ruv = clip.xy / clip.w * 0.5 + 0.5;
+                vec2 edge = min(ruv, 1.0 - ruv);
+                float fade = clamp(min(edge.x, edge.y) * 12.0, 0.0, 1.0);
+                ruv = clamp(ruv, 0.0, 1.0);
+                float hitDepth = texture2D(depthtex1, ruv).r;
+                if (hitDepth < 1.0)
+                {
+                    float hitY = target.y * (linearDepth(hitDepth) / clip.w);
+                    fade *= 1.0 - smoothstep(-0.6, 0.2, hitY - worldPos.y);
+                }
+                else fade = 0.0;
+                refl = mix(deep, underwaterFog(texture2D(colortex4, ruv).rgb, REACH, deep), fade);
+            }
+#endif
+            col = mix(behind, refl, R);
         }
         albedo.a = 1.0;
     }

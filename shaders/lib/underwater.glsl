@@ -7,10 +7,12 @@
 #ifndef PIXEL_UNDERWATER
 #define PIXEL_UNDERWATER
 
-// Scattered light at full daylight near the surface (linear; about sRGB 0.17, 0.33, 0.35).
-const vec3 UNDERWATER_COLOR = vec3(0.020, 0.090, 0.100);
-// Absorption per block, relative to WATER_DENSITY: red goes first, blue last.
-const vec3 UNDERWATER_ABSORB = vec3(1.00, 0.60, 0.50) * 0.12;
+// Scattered light at full daylight near the surface: grayish blue-teal (linear; about sRGB
+// 0.22, 0.32, 0.36), as in MakeUp.
+const vec3 UNDERWATER_COLOR = vec3(0.040, 0.085, 0.105);
+// Absorption per block, relative to WATER_DENSITY: red goes first, blue last. At the default
+// density, half the color is gone at about 25 blocks.
+const vec3 UNDERWATER_ABSORB = vec3(0.080, 0.050, 0.045);
 
 // Fog color (linear). skyCol: vanilla sky color (sRGB), which follows the time of day and rain.
 // eyeSky: 0-1 sky light at the camera, lower deep down.
@@ -20,10 +22,10 @@ vec3 underwaterColor(vec3 skyCol, float eyeSky)
     return UNDERWATER_COLOR * max(day, 0.04) * (0.25 + 0.75 * eyeSky);
 }
 
-// col (linear) seen through dist blocks of water. Nothing shows beyond about 112 blocks.
+// col (linear) seen through dist blocks of water. Nothing shows beyond about 160 blocks.
 vec3 underwaterFog(vec3 col, float dist, vec3 fogCol)
 {
-    vec3 T = exp(-dist * WATER_DENSITY * UNDERWATER_ABSORB) * (1.0 - smoothstep(64.0, 112.0, dist));
+    vec3 T = exp(-dist * WATER_DENSITY * UNDERWATER_ABSORB) * (1.0 - smoothstep(96.0, 160.0, dist));
     return col * T + fogCol * (1.0 - T);
 }
 
