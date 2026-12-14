@@ -168,14 +168,21 @@ void main()
         {
             vec3 r = reflect(viewDir, n);
             r.y = abs(r.y);
+            //Only faces looking up are a calm mirror. Falling water (sides) and the underside of a
+            //water layer seen from the air would otherwise mirror the open sky and its clouds,
+            //even deep in a cave or a ravine: they keep a faint, cloudless sky sheen.
+            float mirror = smoothstep(0.5, 0.9, n0.y);
 
             //Sky reflection; where the sky is hidden (under trees, in caves) a dim ambient color.
             float skyOpen = smoothstep(0.4, 0.95, coord1.y);
             vec3 skyRefl = waterSkyReflection(r, skyColor, gl_Fog.color.rgb, sunDirW, rainStrength);
 #ifdef PIXEL_CLOUDS
             //Clouds in the reflected sky (same darkening as the sky reflection).
-            vec4 cloud = cloudLayer(r, cameraPosition, frameTimeCounter, sunDirW, rainStrength, sunsetAmount(sunDirW, rainStrength), false);
-            skyRefl = mix(skyRefl, toLinear(cloud.rgb) * 0.85, cloud.a);
+            if (mirror > 0.0)
+            {
+                vec4 cloud = cloudLayer(r, cameraPosition, frameTimeCounter, sunDirW, rainStrength, sunsetAmount(sunDirW, rainStrength), false);
+                skyRefl = mix(skyRefl, toLinear(cloud.rgb) * 0.85, cloud.a * mirror);
+            }
 #endif
             vec3 refl = mix(ambientLight * 0.35, skyRefl, skyOpen);
 
@@ -200,13 +207,14 @@ void main()
                     float hitY = target.y * (linearDepth(hitDepth) / clip.w);
                     fade *= smoothstep(-0.6, 0.2, hitY - worldPos.y);
                 }
+                fade *= mirror;
                 refl = mix(refl, texture2D(colortex4, ruv).rgb, fade);
             }
 #endif
             refl *= 1.0 - blindness;
 
-            float F = waterFresnel(dot(-viewDir, n)) * WATER_REFLECTION;
-            float spec = pow(max(dot(r, lightDirW), 0.0), 300.0) * 8.0 * WATER_SPECULAR * sunVis * skyOpen;
+            float F = waterFresnel(dot(-viewDir, n)) * WATER_REFLECTION * mix(0.3, 1.0, mirror);
+            float spec = pow(max(dot(r, lightDirW), 0.0), 300.0) * 8.0 * WATER_SPECULAR * sunVis * skyOpen * mirror;
             col = mix(body, refl, F) + specLight * spec;
         }
         else if (isEyeInWater == 1)
