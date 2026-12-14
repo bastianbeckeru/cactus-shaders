@@ -3,6 +3,7 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/sun.glsl"
+#include "/lib/sky.glsl"
 #include "/lib/color_space.glsl"
 
 uniform float blindness;
@@ -22,9 +23,10 @@ void main()
     clamp((gl_FogFragCoord-gl_Fog.start) * gl_Fog.scale, 0., 1.);
     col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
 
-    //Pixel: halo only on the sky gradient itself, not on stars or the sunset fan.
+    //Pixel: sunset colors and halo only on the sky gradient itself, not on stars or the sunset fan.
     if (renderStage == MC_RENDER_STAGE_SKY && isEyeInWater == 0)
     {
+        col.rgb = sunsetSky(col.rgb, normalize(skyPos), sunDir, rainStrength);
         float halo = sunHalo(dot(normalize(skyPos), sunDir));
         col.rgb += sunHaloColor(sunDir.y, rainStrength) * halo * SUN_GLOW;
     }

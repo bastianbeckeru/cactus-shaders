@@ -12,6 +12,12 @@
 #version 120
 
 #include "/lib/color_space.glsl"
+#include "/lib/settings.glsl"
+#include "/lib/sky.glsl"
+
+uniform vec3 sunPosition;
+uniform mat4 gbufferModelViewInverse;
+uniform float rainStrength;
 
 //Diffuse (color) texture.
 uniform sampler2D texture;
@@ -39,6 +45,10 @@ void main()
 
     //Apply the fog.
     col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
+
+    //Pixel: clouds keep their vanilla shape; in the afternoon they pick up the sky's warm light.
+    vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    col.rgb = mix(col.rgb, col.rgb * vec3(1.08, 0.86, 0.74), 0.6 * sunsetAmount(sunDir, rainStrength));
 
     //Output the result.
     //Pixel: linear output; the final pass converts back to sRGB.

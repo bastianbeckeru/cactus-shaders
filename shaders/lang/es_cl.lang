@@ -47,3 +47,5 @@ option.GRADE_WARMTH=Calidez de imagen
 option.GRADE_WARMTH.comment=Balance de blancos levemente cálido en toda la imagen. 0 es ninguno.
 option.VIGNETTE=Viñeta
 option.VIGNETTE.comment=Oscurece las esquinas de la pantalla. 0 es apagada.
+option.SKY_SUNSET=Cielo de atardecer
+option.SKY_SUNSET.comment=El horizonte se tiñe de naranja y rosado durante la tarde. 0 es el cielo vanilla.

@@ -47,3 +47,5 @@ option.GRADE_WARMTH=Image Warmth
 option.GRADE_WARMTH.comment=Slight warm white balance over the whole image. 0 is none.
 option.VIGNETTE=Vignette
 option.VIGNETTE.comment=Darkens the screen corners. 0 is off.
+option.SKY_SUNSET=Sunset Sky
+option.SKY_SUNSET.comment=The horizon turns orange and pink through the afternoon. 0 is the vanilla sky.

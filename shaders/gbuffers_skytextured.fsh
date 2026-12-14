@@ -12,6 +12,13 @@
 #version 120
 
 #include "/lib/color_space.glsl"
+#include "/lib/settings.glsl"
+#include "/lib/sun.glsl"
+
+uniform int renderStage;
+uniform vec3 sunPosition;
+uniform mat4 gbufferModelViewInverse;
+uniform float rainStrength;
 
 //Diffuse (color) texture.
 uniform sampler2D texture;
@@ -32,6 +39,14 @@ void main()
     vec3 light = vec3(1.-blindness);
     //Sample texture times Visibility.
     vec4 col = color * vec4(light,1) * texture2D(texture,coord0);
+
+    //Pixel: the sun disc keeps its vanilla shape and texture, tinted warm (gold when low).
+    if (renderStage == MC_RENDER_STAGE_SUN)
+    {
+        float sunHeight = normalize(mat3(gbufferModelViewInverse) * sunPosition).y;
+        float golden = 1.0 - smoothstep(0.05, 0.40, sunHeight);
+        col.rgb *= mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.70, 0.42), golden);
+    }
 
     //Output the result.
     //Pixel: linear output; the final pass converts back to sRGB.

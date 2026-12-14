@@ -7,6 +7,7 @@
 #include "/lib/settings.glsl"
 #include "/lib/lighting.glsl"
 #include "/lib/atmosphere.glsl"
+#include "/lib/sky.glsl"
 #ifdef SHADOWS
 #include "/lib/shadow_space.glsl"
 #endif
@@ -32,7 +33,7 @@ varying vec2 coord1;
 //Sun/moon light on this face before shadows, and sky light on this face. Linear.
 varying vec3 directLight;
 varying vec3 ambientLight;
-//Vanilla fog color, warmed when looking toward a low sun. sRGB.
+//Vanilla fog color with the sky's sunset tint. sRGB.
 varying vec3 fogColor;
 #ifdef SHADOWS
 //Undistorted shadow clip position; x = N·L toward the shadow light, y = daylight (0 at night or in rain).
@@ -62,11 +63,9 @@ void main()
     vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
     skyLight(normal, sunDir, rainStrength, directLight, ambientLight);
 
-    //Golden fog toward the sun at sunrise and sunset.
-    float day = smoothstep(-0.05, 0.15, sunDir.y);
-    float golden = day * (1.0 - smoothstep(0.10, 0.45, sunDir.y)) * (1.0 - rainStrength);
-    float toSun = max(dot(normalize(pos), sunDir), 0.0);
-    fogColor = gl_Fog.color.rgb * mix(vec3(1.0), GOLDEN_FOG, golden * toSun * toSun * SUN_WARMTH);
+    //Fog takes the same afternoon/sunset colors as the sky horizon, so distant terrain blends in.
+    vec3 viewDir = normalize(pos);
+    fogColor = sunsetSky(gl_Fog.color.rgb, vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength);
 
 #ifdef SHADOWS
     //Shadow lookup position, pushed out along the normal by a few shadow texels (more for softer

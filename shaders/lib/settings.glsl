@@ -44,10 +44,12 @@ const bool shadowHardwareFiltering = true;
 #define HAZE_STRENGTH 0.35 // [0.0 0.15 0.25 0.35 0.5 0.65]
 // Vanilla fog edge eased with a smooth curve instead of a straight ramp.
 #define SMOOTH_FOG
+// Afternoon and sunset sky: the horizon turns orange and pink as the sun goes down (0 = vanilla sky).
+#define SKY_SUNSET 1.0 // [0.0 0.25 0.5 0.75 1.0]
 // Warm halo painted into the sky around the sun; the sun keeps its vanilla square shape (0 = vanilla).
-#define SUN_GLOW 0.6 // [0.0 0.2 0.4 0.6 0.8 1.0]
+#define SUN_GLOW 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).
-#define SUN_GLARE 0.5 // [0.0 0.25 0.5 0.75 1.0]
+#define SUN_GLARE 0.35 // [0.0 0.2 0.35 0.5 0.75 1.0]
 
 // ---- Color (final pass) ----
 

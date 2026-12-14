@@ -1,11 +1,8 @@
 // Pixel: fog and distance haze for the forward gbuffers pass.
 
-// Fog color pulled toward this near the sun at sunrise and sunset.
-const vec3 GOLDEN_FOG = vec3(1.25, 0.95, 0.70);
-
 // dist: distance to the camera in blocks. farDist: render distance in blocks.
 // skyAtEye: 0-1 sky light at the camera, so caves get no blue haze.
-// fogCol: vanilla fog color, already tinted toward the sun by the vertex shader.
+// fogCol: fog color with the sunset tint, linear.
 vec3 applyAtmosphere(vec3 col, float dist, float farDist, float skyAtEye, vec3 fogCol)
 {
     // Vanilla fog, eased.

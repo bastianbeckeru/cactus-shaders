@@ -45,8 +45,8 @@ void main()
     {
         vec2 d = (coord0 - sunUV) * vec2(aspectRatio, 1.0);
         float r2 = dot(d, d);
-        float bloom = 0.5 * exp(-r2 * 12.0) + 0.5 * exp(-r2 * 80.0);
-        col *= 1.0 - 0.45 * glare;
+        float bloom = 0.3 * exp(-r2 * 30.0) + 0.7 * exp(-r2 * 250.0);
+        col *= 1.0 - 0.3 * glare;
         col += toLinear(sunHaloColor(sunHeight, rainStrength)) * bloom * glare;
     }
 
