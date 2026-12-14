@@ -32,6 +32,20 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (te
 
 The sky, sun and moon keep their vanilla shapes and textures, and clouds keep the vanilla layout. The options screen opens with Low, Medium and High profiles and the main settings (shadows, ambient occlusion, cloud style, shore reflection, handheld light, waving plants); every effect has its own setting under Advanced Options.
 
+## Performance
+
+Measured on the same forest spot with each pack, on an AMD Ryzen 5 5500U laptop (Vega 7 integrated graphics) running Minecraft 26.4 with Iris 1.12.4 and Sodium 0.9.4 on **Vulkan** (RADV, Mesa 26.2.8). The game ran at 1920×1010 with a render distance of 16 chunks. FPS figures come from the F3 screen: median frame rate, and the rate of the slowest 0.5% of frames.
+
+| Pack | Preset | Shadows | Median FPS | Slowest 0.5% | Share of vanilla |
+|---|---|---|---|---|---|
+| No shaders | | | 204 | 135 | 100% |
+| **Cactus v1.1.0** | Medium (default) | Yes | **63** | **49** | **31%** |
+| MakeUp Ultra Fast 9.6 | Custom (2 options changed) | Yes | 44 | 37 | 22% |
+| Complementary Reimagined r5.9.3 | Potato | No | 38 | 36 | 19% |
+| Sildur's Vibrant v2.02 | Extreme | Yes | 19 | 11 | 9% |
+
+These are single readings on one machine. Other GPUs, and especially other drivers, may rank differently.
+
 ## Install
 
 Download `Cactus-vX.Y.Z.zip` from [Releases](https://github.com/bastianbeckeru/cactus-shaders/releases), drop it into `.minecraft/shaderpacks/` without unzipping it, and select it in Video Settings → Shader Packs. (GitHub's "Download ZIP" button does not work: it nests the pack inside an extra folder.)
