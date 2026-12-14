@@ -3,7 +3,7 @@
 
 uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
-uniform vec3 sunPosition;
+uniform vec3 pxSunDir;
 
 varying vec4 color;
 //Direction of this sky vertex and of the sun, world space.
@@ -20,5 +20,5 @@ void main()
 
     color = gl_Color;
     skyPos = pos;
-    sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    sunDir = pxSunDir;
 }

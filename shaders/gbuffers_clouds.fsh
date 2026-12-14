@@ -15,7 +15,7 @@
 #include "/lib/settings.glsl"
 #include "/lib/sky.glsl"
 
-uniform vec3 sunPosition;
+uniform vec3 pxSunDir;
 uniform mat4 gbufferModelViewInverse;
 uniform float rainStrength;
 
@@ -45,7 +45,7 @@ void main()
     //Sample texture times Visibility.
     vec4 col = color * vec4(light,1) * texture2D(texture,coord0);
 
-    vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    vec3 sunDir = pxSunDir;
     float sunset = sunsetAmount(sunDir, rainStrength);
 
     //Pixel: clouds keep their vanilla shape and shading; at sunset tops and sun-facing sides turn

@@ -28,7 +28,8 @@ attribute float mc_Entity;
 uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
 //Sun position in view space and 0-1 rain amount.
-uniform vec3 sunPosition;
+//World sun direction, per frame (shaders.properties).
+uniform vec3 pxSunDir;
 uniform float rainStrength;
 #ifdef SHADOWS
 //Shadow space matrices and light direction (sun by day, moon by night), view space.
@@ -74,7 +75,7 @@ void main()
     coord0 = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
     coord1 = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
 
-    vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    vec3 sunDir = pxSunDir;
     foliage = (mc_Entity == 3.0) ? 1.0 : 0.0;
     skyLight(normal, sunDir, rainStrength, foliage, directLight, ambientLight);
 

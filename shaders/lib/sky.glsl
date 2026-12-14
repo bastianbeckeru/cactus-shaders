@@ -29,7 +29,7 @@ vec3 sunsetSky(vec3 col, vec3 dir, vec3 sunDir, float rain)
 
     const vec3 W = vec3(0.2126, 0.7152, 0.0722);
     // pow(y, 1/3): the warm band hugs the horizon and the sky turns blue quickly above it.
-    float up = smoothstep(0.0, 1.0, pow(clamp(dir.y, 0.0001, 1.0), 0.333));
+    float up = (dir.y > 0.0) ? smoothstep(0.0, 1.0, pow(min(dir.y, 1.0), 0.333)) : 0.0;
     vec2 flatDir = dir.xz / max(length(dir.xz), 0.001);
     vec2 flatSun = sunDir.xz / max(length(sunDir.xz), 0.001);
     float toSun = dot(flatDir, flatSun) * 0.5 + 0.5;

@@ -16,7 +16,7 @@
 #include "/lib/sun.glsl"
 
 uniform int renderStage;
-uniform vec3 sunPosition;
+uniform vec3 pxSunDir;
 uniform mat4 gbufferModelViewInverse;
 uniform float rainStrength;
 
@@ -43,7 +43,7 @@ void main()
     //Pixel: the sun disc keeps its vanilla shape and texture, tinted warm (gold when low).
     if (renderStage == MC_RENDER_STAGE_SUN)
     {
-        float sunHeight = normalize(mat3(gbufferModelViewInverse) * sunPosition).y;
+        float sunHeight = pxSunDir.y;
         float golden = 1.0 - smoothstep(0.05, 0.40, sunHeight);
         col.rgb *= mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.70, 0.42), golden);
     }
