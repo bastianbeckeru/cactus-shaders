@@ -38,6 +38,11 @@ varying vec3 sunDirW;
 
 uniform sampler2D texture;
 uniform sampler2D lightmap;
+#ifdef HAND_LIGHT
+//Light level (0-15) of the items in the main and off hand: torches, lanterns, glowstone...
+uniform int heldBlockLightValue;
+uniform int heldBlockLightValue2;
+#endif
 
 //RGB/intensity for hurt entities and flashing creepers.
 uniform vec4 entityColor;
@@ -72,7 +77,20 @@ void main()
         sunVis = mix(1.0, shadowVisibility(shadowClip, sunInfo.x, foliage), sunInfo.y);
 #endif
 
-    vec3 light = surfaceLight(lightmap, coord1, directLight, ambientLight, sunVis) * (1.0 - blindness);
+    //Lightmap coordinate, with the held light added as block light.
+    vec2 lm = coord1;
+#ifdef HAND_LIGHT
+    //Like a placed torch: one light level less per block of distance from the player, through the
+    //same vanilla light curve and warm tint as block light.
+    float held = float(max(heldBlockLightValue, heldBlockLightValue2));
+    if (held > 0.0)
+    {
+        float level = clamp((held * HAND_LIGHT_REACH - gl_FogFragCoord) / 15.0, 0.0, 1.0);
+        lm.x = max(lm.x, LM_MIN + level * 15.0 / 16.0);
+    }
+#endif
+
+    vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis) * (1.0 - blindness);
     vec3 col = toLinear(albedo.rgb) * light;
 
 #ifdef WATER_PROGRAM
@@ -126,7 +144,7 @@ void main()
             float texL = dot(texture2D(texture, coord0).rgb, W) / max(dot(texture2D(texture, coord0, 4.0).rgb, W), 0.001);
             scatter *= mix(1.0, texL, WATER_TEXTURE);
         }
-        vec3 light = surfaceLight(lightmap, coord1, directLight, ambientLight, sunVis) * (1.0 - blindness);
+        vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis) * (1.0 - blindness);
         vec3 body = behind * T + scatter * light * (1.0 - T);
 
         col = body;

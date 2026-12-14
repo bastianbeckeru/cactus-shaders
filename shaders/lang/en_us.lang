@@ -72,3 +72,7 @@ option.WATER_TEXTURE=Vanilla Texture
 option.WATER_TEXTURE.comment=Vanilla water texture pattern on deep water. 0 removes it.
 option.WATER_SPECULAR=Sun Highlight
 option.WATER_SPECULAR.comment=Sun and moon highlight on water. 0 turns it off.
+option.HAND_LIGHT=Handheld Light
+option.HAND_LIGHT.comment=Holding a torch, lantern or other light source lights up the surroundings, like a placed one.
+option.HAND_LIGHT_REACH=Handheld Light Reach
+option.HAND_LIGHT_REACH.comment=How far the held light reaches, relative to the same block placed (1 is the same).

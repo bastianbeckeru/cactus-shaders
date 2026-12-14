@@ -13,6 +13,10 @@
 #define BLOCK_LIGHT 1.2 // [0.8 1.0 1.2 1.4 1.6]
 // How much block light pulls toward a warm orange (0 = vanilla color).
 #define TORCH_WARMTH 0.6 // [0.0 0.2 0.4 0.6 0.8 1.0]
+// Holding a torch, lantern or other light source lights up the surroundings, like a placed one.
+#define HAND_LIGHT
+// How far the held light reaches, relative to a placed block of the same light (1 = the same).
+#define HAND_LIGHT_REACH 1.0 // [0.5 0.75 1.0 1.25 1.5]
 // Night sky light color: 0 = neutral gray, 1 = cool blue, so torches read warmer.
 #define MOON_COOL 0.6 // [0.0 0.25 0.5 0.6 0.75 1.0]
 

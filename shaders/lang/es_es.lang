@@ -72,3 +72,7 @@ option.WATER_TEXTURE=Textura vanilla
 option.WATER_TEXTURE.comment=Patrón de la textura vanilla sobre el agua profunda. 0 lo quita.
 option.WATER_SPECULAR=Brillo del sol
 option.WATER_SPECULAR.comment=Reflejo del sol y la luna sobre el agua. 0 lo apaga.
+option.HAND_LIGHT=Luz en la mano
+option.HAND_LIGHT.comment=Sostener una antorcha, linterna u otra fuente de luz ilumina alrededor, como si estuviera puesta.
+option.HAND_LIGHT_REACH=Alcance de la luz en la mano
+option.HAND_LIGHT_REACH.comment=Hasta dónde llega la luz en la mano, comparada con el mismo bloque puesto (1 es igual).
