@@ -59,9 +59,15 @@ void main()
 #endif
 
 #ifdef WATER_PROGRAM
-    //Water: soften the busy vanilla texture toward its average color (a coarse mip level).
+    //Water: less saturated biome tint, softer texture (mixed toward its average, a coarse mip
+    //level) and more transparent, so the bottom shows and the color comes from the sky reflection.
     if (isWater > 0.5)
-        albedo.rgb = mix(color.rgb * texture2D(texture, coord0, 4.0).rgb, albedo.rgb, WATER_TEXTURE);
+    {
+        vec3 tint = mix(vec3(dot(color.rgb, vec3(0.2126, 0.7152, 0.0722))), color.rgb, WATER_TINT);
+        vec3 tex = mix(texture2D(texture, coord0, 4.0).rgb, texture2D(texture, coord0).rgb, WATER_TEXTURE);
+        albedo.rgb = tint * tex;
+        albedo.a *= WATER_OPACITY;
+    }
 #endif
 
     vec3 light = surfaceLight(lightmap, coord1, directLight, ambientLight, sunVis) * (1.0 - blindness);

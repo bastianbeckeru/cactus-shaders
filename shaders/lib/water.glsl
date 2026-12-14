@@ -1,24 +1,19 @@
-// Pixel: water surface. Sky reflection with Fresnel, small procedural waves (normal only, the
-// geometry does not move) and a sun highlight. All per pixel, no extra passes.
+// Pixel: water surface. Sky reflection with Fresnel, noise ripples (normal only, the geometry does
+// not move) and a sun highlight. All per pixel, no extra passes.
 
-// One directional sine wave; returns its height gradient. d: direction, len: wavelength in blocks,
-// amp: height in blocks, speed: phase speed factor.
-vec2 waveGrad(vec2 p, vec2 d, float len, float amp, float speed, float t)
-{
-    float k = 6.2831853 / len;
-    d = normalize(d);
-    return d * (amp * k * cos(k * dot(d, p) + speed * sqrt(9.8 * k) * t));
-}
+uniform sampler2D noisetex;
 
+// Iris' default noise texture: 256x256 white noise, linear filtering, repeat.
+const float NOISE_RES = 256.0;
+
+// Random surface slope at p, smooth because the noise is filtered bilinearly. Two layers scroll in
+// different directions, so the ripples keep changing shape instead of sliding as a fixed pattern.
 // p: absolute world xz. t: seconds. Returns the world normal of the water surface.
 vec3 waterNormal(vec2 p, float t, float strength)
 {
-    // A slow domain warp breaks the regular sine pattern.
-    p += 0.35 * sin(p.yx * 0.45 + t * 0.35);
-    vec2 g = waveGrad(p, vec2( 1.0,  0.35), 3.1, 0.040,  0.35, t)
-           + waveGrad(p, vec2(-0.6,  1.0 ), 1.7, 0.020,  0.35, t)
-           + waveGrad(p, vec2( 0.8, -0.9 ), 1.0, 0.010,  0.35, t)
-           + waveGrad(p, vec2(-1.0, -0.2 ), 0.55, 0.005, 0.35, t);
+    vec2 a = texture2D(noisetex, (p + t * vec2(0.55, 0.30)) / (2.2 * NOISE_RES)).rg;
+    vec2 b = texture2D(noisetex, (p + t * vec2(-0.35, 0.60)) / (0.8 * NOISE_RES)).rg;
+    vec2 g = (a - 0.5) * 0.20 + (b - 0.5) * 0.10;
     return normalize(vec3(-g.x * strength, 1.0, -g.y * strength));
 }
 

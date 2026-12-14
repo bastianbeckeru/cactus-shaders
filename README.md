@@ -8,7 +8,7 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (sk
 - **Soft sun shadows**: a small distorted shadow map (2048, 80 blocks by default) with an 8-tap filter, applied in the same pass as the lighting. Leaves cast solid shadows. Shadows fade out at night, in rain and near the edge of the map.
 - **Sky and sun**: as the sun goes down the whole sky takes a lilac-to-pink gradient, gold on the sun's side; sunlight turns gold and weaker, shadows fill with pinkish light and clouds turn pink. The sunrise is half as strong by default. Fog and clouds share the same colors so the horizon stays seamless. The vanilla square sun keeps its shape, tinted warm, with a small halo; looking at an unblocked sun dazzles slightly.
 - **Atmosphere**: vanilla fog eased with a smooth curve, plus a light distance haze toward the sky color (none in caves); at sunrise and sunset the fog warms toward the sun.
-- **Water**: reflects the sky with Fresnel (the bottom shows when looking down, the sky when looking across), small animated waves that only change the light, a sun and moon highlight, and a softened vanilla texture. Glass, ice and other translucents are untouched.
+- **Water**: reflects the sky with Fresnel (the bottom shows when looking down, the sky when looking across), noise-based ripples that only change the light, a sun and moon highlight, and a more transparent, less saturated version of the vanilla water. Glass, ice and other translucents are untouched.
 - **Color grade**: exposure, soft tonemap, gentle contrast, vibrance, warm white balance and a subtle vignette, in the existing final pass.
 - **Cheap**: no extra fullscreen passes. Turning shadows off skips the shadow pass entirely.
 
