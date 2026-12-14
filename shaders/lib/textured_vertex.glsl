@@ -14,7 +14,7 @@
 uniform vec3 cameraPosition;
 #endif
 #ifdef WATER_PROGRAM
-//1 for water (block id 2); glass, ice and other translucents use the normal path.
+//1 for water (block id 2), 2 for ice (block id 8); glass and other translucents use the normal path.
 varying float isWater;
 //Camera-relative world position, and world normal.
 varying vec3 worldPos;
@@ -115,7 +115,7 @@ void main()
     directLight *= masks.y;
 
 #ifdef WATER_PROGRAM
-    isWater = (mc_Entity == 2.0) ? 1.0 : 0.0;
+    isWater = (mc_Entity == 2.0) ? 1.0 : (mc_Entity == 8.0) ? 2.0 : 0.0;
     worldPos = pos;
     worldNormal = normal;
 #endif

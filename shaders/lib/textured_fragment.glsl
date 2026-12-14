@@ -118,6 +118,87 @@ varying vec3 shadowClip;
 varying float sunNdotL;
 #endif
 
+#ifdef WATER_PROGRAM
+//Reflection on a surface looking up (water or ice), seen from the air: sky, clouds and, with
+//WATER_SCENE_REFLECTION, the shore from the scene copy. Linear.
+//r: reflected view ray (sky, clouds). rs: smoother reflected ray for the scene image: one screen
+//sample per pixel breaks apart under full ripples, so the shore image only wobbles gently.
+//mirror: 1 on faces looking up, 0 on sides (a faint, cloudless sky sheen there).
+//skyOpen: how open the sky is here. terrainShown: how much of the reflection is terrain, which
+//hides the reflected sun.
+//blurMul: scales the shore blur (smooth ice blurs less than rippled water).
+vec3 surfaceReflection(vec3 r, vec3 rs, float mirror, float blurMul, out float skyOpen, out float terrainShown)
+{
+    //Sky reflection; where the sky is hidden (under trees, in caves) a dim ambient color.
+    skyOpen = smoothstep(0.4, 0.95, coord1.y);
+    vec3 skyRefl = waterSkyReflection(r, skyColor, gl_Fog.color.rgb, pxSunDir, rainStrength);
+#ifdef CACTUS_CLOUDS
+    //Clouds in the reflected sky (same darkening as the sky reflection).
+    if (mirror > 0.0)
+    {
+        vec4 cloud = cloudLayer(r, cameraPosition, frameTimeCounter, pxSunDir, rainStrength, false);
+        skyRefl = mix(skyRefl, toLinear(cloud.rgb) * 0.85, cloud.a * mirror);
+    }
+#endif
+    vec3 refl = mix(ambientSky * 0.35, skyRefl, skyOpen);
+    //How much of the reflection shows terrain instead of sky: that terrain hides the
+    //reflected sun.
+    terrainShown = 0.0;
+
+#ifdef WATER_SCENE_REFLECTION
+    //Shore reflection: project a point far along the reflected ray onto the screen and read
+    //the scene copy there. Skipped off screen and where it would show the bottom of the
+    //water instead of something above it.
+    vec3 target = worldPos + rs * 76.0;
+    vec4 clip = gbufferProjection * (gbufferModelView * vec4(target, 1.0));
+    if (clip.w > 0.0)
+    {
+        vec2 ruv = clip.xy / clip.w * 0.5 + 0.5;
+        //Eased fade over the outer 10% of the screen, so the image does not end in a line.
+        vec2 edge = min(ruv, 1.0 - ruv);
+        float fade = smoothstep(0.0, 0.1, min(edge.x, edge.y));
+        ruv = clamp(ruv, 0.0, 1.0);
+        vec4 valid = reflectionValid(ruv, worldPos, rs);
+        //Something near the camera (a tree next to the player) hides the part of the scene
+        //the ray reflects. That part is not on screen at all: every screen-space reflection
+        //has this blind spot. One cheap try for a stand-in: the far shoreline straight ahead
+        //along the ray (the ray kept level, so it lands under the occluder's crown). One
+        //extra depth read, only on these pixels. (Searching sideways too pulled in scenery
+        //from elsewhere: a window onto another place.)
+        if (valid.x < 0.99 && valid.z > 0.01)
+        {
+            vec3 level = normalize(vec3(rs.x, 0.0, rs.z));
+            vec4 lc = gbufferProjection * (gbufferModelView * vec4(worldPos + level * 76.0 + vec3(0.0, 1.0, 0.0), 1.0));
+            vec2 c = clamp(lc.xy / max(lc.w, 1e-4) * 0.5 + 0.5, 0.0, 1.0);
+            vec4 vc = lc.w > 0.0 ? reflectionValid(c, worldPos, rs) : vec4(0.0, 1.0, 1.0, 256.0);
+            if (vc.x > valid.x)
+            {
+                ruv = c;
+                valid = vc;
+            }
+        }
+        fade *= mirror;
+        terrainShown = fade * valid.y;
+        //Blur from the scene copy's mipmaps (built once per frame by deferred1): one read,
+        //like a sharp sample. Sharp where things touch the water, softer the farther the
+        //reflected thing is, as on real rippled water.
+#ifdef WATER_REFLECTION_BLUR
+        float blur = REFLECTION_BLUR * blurMul * mix(0.4, 1.0, smoothstep(2.0, 40.0, valid.w));
+        vec3 scene = texture2D(colortex4, ruv, blur).rgb;
+#else
+        vec3 scene = texture2D(colortex4, ruv, -8.0).rgb;
+#endif
+        //Still hidden: a guess from the ray's height. Low rays usually meet the far shore
+        //(a dim shore tone), high rays the sky; the blend follows the ray smoothly, so the
+        //blind spot shows neither a seam nor a patch.
+        vec3 hidden = mix(refl, mix(ambientSky * 0.35, refl, smoothstep(0.05, 0.3, rs.y)), valid.z);
+        refl = mix(refl, mix(hidden, scene, valid.x), fade);
+    }
+#endif
+    return refl;
+}
+#endif
+
 void main()
 {
     vec4 tex = texture2D(texture, coord0);
@@ -158,7 +239,7 @@ void main()
     }
 
 #ifdef WATER_PROGRAM
-    if (isWater > 0.5)
+    if (isWater > 0.5 && isWater < 1.5)
     {
         vec2 uv = gl_FragCoord.xy / vec2(viewWidth, viewHeight);
         vec3 viewDir = normalize(worldPos);
@@ -223,76 +304,9 @@ void main()
             //even deep in a cave or a ravine: they keep a faint, cloudless sky sheen.
             float mirror = smoothstep(0.5, 0.9, n0.y);
 
-            //Sky reflection; where the sky is hidden (under trees, in caves) a dim ambient color.
-            float skyOpen = smoothstep(0.4, 0.95, coord1.y);
-            vec3 skyRefl = waterSkyReflection(r, skyColor, gl_Fog.color.rgb, pxSunDir, rainStrength);
-#ifdef CACTUS_CLOUDS
-            //Clouds in the reflected sky (same darkening as the sky reflection).
-            if (mirror > 0.0)
-            {
-                vec4 cloud = cloudLayer(r, cameraPosition, frameTimeCounter, pxSunDir, rainStrength, false);
-                skyRefl = mix(skyRefl, toLinear(cloud.rgb) * 0.85, cloud.a * mirror);
-            }
-#endif
-            vec3 refl = mix(ambientSky * 0.35, skyRefl, skyOpen);
-            //How much of the reflection shows terrain instead of sky: that terrain hides the
-            //reflected sun.
-            float terrainShown = 0.0;
-
-#ifdef WATER_SCENE_REFLECTION
-            //Shore reflection: project a point far along the reflected ray onto the screen and read
-            //the scene copy there. Skipped off screen and where it would show the bottom of the
-            //water instead of something above it.
-            //A quarter of the ripple slope: one screen sample per pixel breaks apart under the full
-            //ripples, so the shore image only wobbles gently. The sky sheen, the sun highlight and
-            //the refraction keep the full ripples.
             vec3 rs = reflect(viewDir, normalize(mix(n0, n, 0.25)));
-            vec3 target = worldPos + rs * 76.0;
-            vec4 clip = gbufferProjection * (gbufferModelView * vec4(target, 1.0));
-            if (clip.w > 0.0)
-            {
-                vec2 ruv = clip.xy / clip.w * 0.5 + 0.5;
-                //Eased fade over the outer 10% of the screen, so the image does not end in a line.
-                vec2 edge = min(ruv, 1.0 - ruv);
-                float fade = smoothstep(0.0, 0.1, min(edge.x, edge.y));
-                ruv = clamp(ruv, 0.0, 1.0);
-                vec4 valid = reflectionValid(ruv, worldPos, rs);
-                //Something near the camera (a tree next to the player) hides the part of the scene
-                //the ray reflects. That part is not on screen at all: every screen-space reflection
-                //has this blind spot. One cheap try for a stand-in: the far shoreline straight ahead
-                //along the ray (the ray kept level, so it lands under the occluder's crown). One
-                //extra depth read, only on these pixels. (Searching sideways too pulled in scenery
-                //from elsewhere: a window onto another place.)
-                if (valid.x < 0.99 && valid.z > 0.01)
-                {
-                    vec3 level = normalize(vec3(rs.x, 0.0, rs.z));
-                    vec4 lc = gbufferProjection * (gbufferModelView * vec4(worldPos + level * 76.0 + vec3(0.0, 1.0, 0.0), 1.0));
-                    vec2 c = clamp(lc.xy / max(lc.w, 1e-4) * 0.5 + 0.5, 0.0, 1.0);
-                    vec4 vc = lc.w > 0.0 ? reflectionValid(c, worldPos, rs) : vec4(0.0, 1.0, 1.0, 256.0);
-                    if (vc.x > valid.x)
-                    {
-                        ruv = c;
-                        valid = vc;
-                    }
-                }
-                fade *= mirror;
-                terrainShown = fade * valid.y;
-                //Blur from the scene copy's mipmaps (built once per frame by deferred1): one read,
-                //like a sharp sample. Sharp where things touch the water, softer the farther the
-                //reflected thing is, as on real rippled water.
-#ifdef WATER_REFLECTION_BLUR
-                float blur = REFLECTION_BLUR * mix(0.4, 1.0, smoothstep(2.0, 40.0, valid.w));
-                vec3 scene = texture2D(colortex4, ruv, blur).rgb;
-#else
-                vec3 scene = texture2D(colortex4, ruv, -8.0).rgb;
-#endif
-                //Still hidden: a guess from the ray's height. Low rays usually meet the far shore
-                //(a dim shore tone), high rays the sky; the blend follows the ray smoothly, so the
-                //blind spot shows neither a seam nor a patch.
-                vec3 hidden = mix(refl, mix(ambientSky * 0.35, refl, smoothstep(0.05, 0.3, rs.y)), valid.z);
-                refl = mix(refl, mix(hidden, scene, valid.x), fade);
-            }
-#endif
+            float skyOpen, terrainShown;
+            vec3 refl = surfaceReflection(r, rs, mirror, 1.0, skyOpen, terrainShown);
             refl *= 1.0 - blindness;
 
             float F = waterFresnel(dot(-viewDir, n)) * WATER_REFLECTION * mix(0.3, 1.0, mirror);
@@ -340,6 +354,29 @@ void main()
             col = mix(above, refl, R);
         }
         albedo.a = 1.0;
+    }
+    else if (isWater > 1.5 && isEyeInWater == 0)
+    {
+        //Ice, seen from the air: as reflective as water (nearly the same refractive index) but
+        //smooth, a frozen faint relief instead of moving ripples. Seen straight down the ice and
+        //the water under it show; toward the horizon the reflection takes over. Translucent: the
+        //reflection also makes the ice more opaque, so blending does not wash it out.
+        vec3 viewDir = normalize(worldPos);
+        vec3 n0 = normalize(worldNormal);
+        float mirror = smoothstep(0.5, 0.9, n0.y);
+        vec3 n = (mirror > 0.0) ? waterNormal(worldPos.xz + cameraPosition.xz, 0.0, 0.12) : n0;
+        vec3 r = reflect(viewDir, n);
+        r.y = abs(r.y);
+        float skyOpen, terrainShown;
+        vec3 refl = surfaceReflection(r, reflect(viewDir, n0), mirror, 0.5, skyOpen, terrainShown) * (1.0 - blindness);
+
+        float F = waterFresnel(dot(-viewDir, n)) * WATER_REFLECTION * mix(0.3, 1.0, mirror);
+        //A sharper highlight than on water: the surface is smoother.
+        float spec = pow(max(dot(r, pxSpecDir), 0.0), 600.0) * 12.0 * WATER_SPECULAR * sunVis * skyOpen * mirror * (1.0 - terrainShown);
+        //Blended result = (1 - F) * (ice over what is behind) + F * reflection + highlight.
+        float a = mix(albedo.a, 1.0, F);
+        col = ((1.0 - F) * albedo.a * col + F * refl + pxSpecLight * spec) / max(a, 0.001);
+        albedo.a = a;
     }
 #endif
 
