@@ -12,8 +12,8 @@
 
 uniform sampler2D cloudtex;
 uniform float cloudHeight;
-//Clouds only in dimensions with a sky (the Overworld); never in the Nether or the End.
-uniform bool hasSkylight;
+//Clouds only in dimensions with a sky (the Overworld); never in the Nether or the End (which has
+//sky light since 26.x, so pxEnd tells it apart). Both come from time_of_day.glsl, via sky.glsl.
 
 // 0-1 cloud coverage at absolute world xz, interpolated between the 12-block cells.
 // time: seconds (frameTimeCounter). The drift of 3072 blocks (one texture repeat) per hour makes
@@ -50,7 +50,7 @@ bool cloudHit(vec3 dir, vec3 camPos, out vec2 hit, out float t)
     float dy = cloudHeight - camPos.y;
     t = dy / dir.y;
     hit = camPos.xz + dir.xz * t;
-    return hasSkylight && dir.y * dy > 0.0 && t < 800.0;
+    return hasSkylight && pxEnd < 0.5 && dir.y * dy > 0.0 && t < 800.0;
 }
 
 // Opacity. The coverage threshold sets how much of the sky is cloud: 0.5 is the vanilla outline,

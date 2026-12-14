@@ -25,7 +25,8 @@ void main()
     col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
 
     //Cactus: sunset colors and halo only on the sky gradient itself, not on stars or the sunset fan.
-    if (renderStage == MC_RENDER_STAGE_SKY && isEyeInWater <= 1)
+    //(Not in the End: its sky stays vanilla, a black void.)
+    if (renderStage == MC_RENDER_STAGE_SKY && isEyeInWater <= 1 && pxEnd < 0.5)
     {
         vec3 sunDir = pxSunDir;
         vec3 viewDir = normalize(skyPos);

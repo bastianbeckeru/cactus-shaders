@@ -94,6 +94,8 @@ void main()
     //Vertex color carries biome tint and vanilla ambient occlusion. Vanilla's fixed per-face
     //shading is gone: faces are now lit by the actual sun direction.
     color = gl_Color;
+    //The End has no sun to give faces their shape: vanilla's fixed per-face shading comes back there.
+    if (pxEnd > 0.5) color.rgb *= 0.75 + 0.25 * normal.y - 0.15 * abs(normal.x);
     coord0 = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
     coord1 = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
 
@@ -121,7 +123,9 @@ void main()
     //Fog takes the same afternoon/sunset colors as the sky horizon, so distant terrain blends in.
     vec3 viewDir = normalize(pos);
     //In rain the distance turns into a gray mist.
-    fogColor = toLinear(rainySky(sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir), rainStrength));
+    //The End keeps vanilla's dark violet fog: the distance fades into the void.
+    fogColor = toLinear((pxEnd > 0.5) ? gl_Fog.color.rgb :
+        rainySky(sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir), rainStrength));
 
 #ifdef SHADOWS
     //Shadow lookup position, pushed out along the normal by a few shadow texels (more for softer

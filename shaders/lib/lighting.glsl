@@ -17,6 +17,8 @@ const vec3 LEAF_TRANSMIT = vec3(1.00, 0.95, 0.55);
 uniform vec3 pxSunLight;
 uniform vec3 pxMoonLight;
 uniform vec3 pxSkyLight;
+// The End away from block light: darker (END_LIGHT) and a little violet, for a gloomier void.
+const vec3 END_TINT = vec3(0.95, 0.88, 1.15);
 
 // Softened Lambert: same at 0 and 1, brighter in between, so faces still read as sunlit
 // when the sun is low (a top face with the sun at 28 degrees gets 72% instead of 47%).
@@ -57,7 +59,10 @@ vec3 blockLight(sampler2D lightmapTex, float lmX)
     // Warm core: within about two blocks of a light (levels 13-15) it gets brighter, so each torch
     // has a hot spot instead of vanilla's even spread. The rest of the curve is vanilla's.
     float core = smoothstep(0.8, 1.0, blockLevel);
-    return block * (1.0 + BLOCK_LIGHT_CORE * 0.8 * core * core);
+    block *= 1.0 + BLOCK_LIGHT_CORE * 0.8 * core * core;
+    // The End: its even ambient light dims; torches and other lights keep their strength.
+    if (pxEnd > 0.5) block *= mix(END_TINT * END_LIGHT, vec3(1.0), smoothstep(0.0, 0.6, blockLevel));
+    return block;
 }
 
 // Per vertex. How much sky light (x) and direct sun or moon light (y) reach a face, from its sky

@@ -112,3 +112,5 @@ option.WAVING_PLANTS=Waving Plants
 option.WAVING_PLANTS.comment=Grass, flowers, crops and leaves sway in the wind, more in rain. Very cheap: only moves vertices.
 option.WAVING_STRENGTH=Wind Strength
 option.WAVING_STRENGTH.comment=How far plants and leaves sway.
+option.END_LIGHT=End Brightness
+option.END_LIGHT.comment=How bright the End is away from torches and other lights. 1 is vanilla; lower is gloomier.

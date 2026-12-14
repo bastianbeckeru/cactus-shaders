@@ -80,6 +80,11 @@ const bool shadowHardwareFiltering = true;
 // Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).
 #define SUN_GLARE 0.35 // [0.0 0.2 0.35 0.5 0.75 1.0]
 
+// ---- The End ----
+
+// Brightness of the End away from block light (1 = vanilla). Lower is gloomier.
+#define END_LIGHT 0.6 // [0.3 0.45 0.6 0.8 1.0]
+
 // ---- Wind ----
 
 // Grass, flowers, crops and leaves sway in the wind (more in rain). Vertex-only, very cheap.

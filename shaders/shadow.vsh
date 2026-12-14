@@ -3,6 +3,7 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/shadow_space.glsl"
+#include "/lib/time_of_day.glsl"
 #ifdef WAVING_PLANTS
 uniform float rainStrength;
 #include "/lib/waving.glsl"
@@ -12,8 +13,7 @@ uniform vec3 cameraPosition;
 #endif
 
 attribute float mc_Entity;
-//False in the Nether and the End: no sun, so nothing is drawn into the shadow map there.
-uniform bool hasSkylight;
+
 
 varying vec4 color;
 varying vec2 coord0;
@@ -36,7 +36,7 @@ void main()
     // Nothing casts shadows without a sky (Nether, End): push it outside the clip volume, so the
     // GPU skips rasterizing it. (Iris cannot turn the pass off per dimension without a separate
     // copy of the pack for each one.) Water never gets here: shadowTranslucent keeps it out.
-    if (!hasSkylight) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
+    if (!hasSkylight || pxEnd > 0.5) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
 
     solid = (mc_Entity == 3.0) ? 1.0 : 0.0;
     color = gl_Color;

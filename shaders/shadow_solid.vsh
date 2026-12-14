@@ -4,13 +4,13 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/shadow_space.glsl"
+#include "/lib/time_of_day.glsl"
 
-//False in the Nether and the End: nothing is drawn into the shadow map there (see shadow.vsh).
-uniform bool hasSkylight;
+
 
 void main()
 {
     gl_Position = ftransform();
     gl_Position.xyz = distortShadow(gl_Position.xyz);
-    if (!hasSkylight) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
+    if (!hasSkylight || pxEnd > 0.5) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
 }

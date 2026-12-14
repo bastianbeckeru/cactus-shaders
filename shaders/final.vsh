@@ -1,6 +1,7 @@
 #version 120
 
 #include "/lib/settings.glsl"
+#include "/lib/time_of_day.glsl"
 #ifdef CACTUS_CLOUDS
 #include "/lib/clouds.glsl"
 uniform vec3 cameraPosition;
@@ -12,6 +13,7 @@ uniform mat4 gbufferProjection;
 //Sun position in view space; world sun direction, per frame (shaders.properties).
 uniform vec3 sunPosition;
 uniform vec3 pxSunDir;
+
 uniform float rainStrength;
 uniform float blindness;
 uniform int isEyeInWater;
@@ -38,7 +40,7 @@ void main()
     glare = 0.0;
 
     //In front of the camera, not underwater, and glare enabled.
-    if (SUN_GLARE > 0.0 && sunPosition.z < 0.0 && isEyeInWater == 0)
+    if (SUN_GLARE > 0.0 && sunPosition.z < 0.0 && isEyeInWater == 0 && pxEnd < 0.5)
     {
         //Occlusion: the sun is visible where the depth buffer still shows sky (depth 1).
         float visible = 0.0;

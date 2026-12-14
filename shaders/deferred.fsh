@@ -6,7 +6,10 @@
 //  2. Clouds (lib/clouds.glsl) over the sky. Iris draws the sky before the terrain, so clouds
 //     computed in the sky pass would cost on every pixel above the horizon, even behind a hill or
 //     a roof. Here the depth is known: only pixels where the sky is actually visible pay.
-//  3. Copies the result to colortex4: water reads it to show what is below the surface and to
+//  3. The void behind the Nether and the End: no sky is drawn there, so these pixels hold the
+//     clear color, vanilla's fog color in sRGB. Read as linear it showed as a bright gray-violet
+//     sky; it is converted here, so the void is vanilla's near-black.
+//  4. Copies the result to colortex4: water reads it to show what is below the surface and to
 //     reflect the shore.
 
 #include "/lib/settings.glsl"
@@ -18,10 +21,14 @@ const bool colortex4Clear = false;
 */
 
 uniform sampler2D colortex0;
-#if defined SSAO || defined CACTUS_CLOUDS
 uniform sampler2D depthtex0;
+#if defined SSAO || defined CACTUS_CLOUDS
 #include "/lib/screen.glsl"
 #endif
+#include "/lib/color_space.glsl"
+#include "/lib/time_of_day.glsl"
+//Vanilla fog color (sRGB), the color the scene is cleared to.
+uniform vec3 fogColor;
 
 #ifdef CACTUS_CLOUDS
 #include "/lib/clouds.glsl"
@@ -30,9 +37,9 @@ uniform vec3 cameraPosition;
 uniform vec3 pxSunDir;
 uniform float frameTimeCounter;
 uniform float rainStrength;
-uniform float blindness;
 uniform int isEyeInWater;
 #endif
+uniform float blindness;
 
 #ifdef SSAO
 //0 (fully occluded) to 1 (open). Three pairs of samples on opposite sides of the pixel, about a
@@ -77,9 +84,8 @@ varying vec2 texcoord;
 void main()
 {
     vec3 col = texture2D(colortex0, texcoord).rgb;
-#if defined SSAO || defined CACTUS_CLOUDS
     float d = texture2D(depthtex0, texcoord).r;
-#endif
+    if (d >= 1.0 && (!hasSkylight || pxEnd > 0.5)) col = toLinear(fogColor) * (1.0 - blindness);
 #ifdef SSAO
     //Skip the sky and the hand (Iris draws the hand with depth below 0.56).
     if (d < 1.0 && d > 0.56)

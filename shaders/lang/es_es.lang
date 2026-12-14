@@ -112,3 +112,5 @@ option.WAVING_PLANTS=Plantas con viento
 option.WAVING_PLANTS.comment=La hierba, las flores, los cultivos y las hojas se mecen con el viento, más con lluvia. Muy barato: solo mueve vértices.
 option.WAVING_STRENGTH=Fuerza del viento
 option.WAVING_STRENGTH.comment=Cuánto se mecen las plantas y las hojas.
+option.END_LIGHT=Brillo del End
+option.END_LIGHT.comment=Qué tan iluminado está el End lejos de antorchas y otras luces. 1 es vanilla; menos es más sombrío.
