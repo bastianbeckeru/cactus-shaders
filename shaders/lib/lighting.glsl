@@ -35,16 +35,19 @@ void skyLight(vec3 n, vec3 sunDir, float foliage, out vec3 direct, out vec3 ambi
 {
     float nDotSun = dot(n, sunDir);
     float sunLambert = softLambert(nDotSun);
-    // Leaves: light also passes through from behind, warm and softer.
+    // Leaves: light also passes through from behind, warm and softer. Only through the sides: the
+    // underside of a canopy has the whole canopy above it, so it gets none.
     float back = clamp(-nDotSun, 0.0, 1.0);
-    sunLambert = mix(sunLambert, max(sunLambert, 0.45 * back), foliage);
+    float transmit = 0.45 * back * (1.0 - max(-n.y, 0.0));
+    sunLambert = mix(sunLambert, max(sunLambert, transmit), foliage);
     vec3 sunTint = mix(vec3(1.0), LEAF_TRANSMIT, foliage * back);
 
     // Moon: from the opposite side of the sky, so -nDotSun is the face against the moon.
     direct = pxSunLight * sunTint * sunLambert + pxMoonLight * back;
 
-    // Faces looking up see a bit more of the sky; leaves are lit from all around.
-    ambient = pxSkyLight * mix(0.8 + 0.2 * n.y, 0.9, foliage);
+    // Faces looking up see more of the sky. Leaves are a little brighter on the sides (light
+    // scatters through them), but their underside still sits in the canopy's shade.
+    ambient = pxSkyLight * (mix(0.8, 0.75, foliage) + 0.2 * n.y);
 }
 
 // Block light from vanilla's lightmap column with no sky light: keeps the player's brightness

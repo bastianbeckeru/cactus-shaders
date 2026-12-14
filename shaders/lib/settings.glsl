@@ -36,9 +36,11 @@
 
 // Sun shadows. Turning them off also skips the shadow pass entirely (see shaders.properties).
 #define SHADOWS
-// Shadow edge filter: 1 = one filtered sample (hard, cheapest), 2 = four samples, 3 = eight samples (soft).
+// Shadow edge filter: 1 = one filtered sample (hard, cheapest), 2 = four samples, 3 = contact
+// hardening: sharp where the shadow meets its caster, softer the farther the caster is.
 #define SHADOW_FILTER 3 // [1 2 3]
-// Penumbra width in shadow map texels for filters 2 and 3. Wider is softer.
+// Penumbra width in shadow map texels for filter 2, and for filter 3 under a caster about 4
+// blocks above (it widens to 1.5 times this farther away). Wider is softer.
 #define SHADOW_SOFTNESS 2.5 // [1.0 1.5 2.0 2.5 3.0 4.0]
 // Mobs, players and dropped items cast shadows.
 #define SHADOW_ENTITIES
@@ -51,8 +53,11 @@ const int shadowMapResolution = 2048; // [1024 1536 2048 3072]
 const float shadowDistance = 80.0; // [48.0 64.0 80.0 96.0 128.0]
 // Only render shadow casters within shadowDistance: keeps the shadow pass cheap.
 const float shadowDistanceRenderMul = 1.0;
-// Hardware depth comparison with bilinear filtering on shadowtex0.
-const bool shadowHardwareFiltering = true;
+// Hardware depth comparison with bilinear filtering on shadowtex0. shadowtex1 holds the same depth
+// (translucents cast no shadow) and is read raw, to find how far above the shadow caster is.
+const bool shadowHardwareFiltering0 = true;
+const bool shadowHardwareFiltering1 = false;
+const bool shadowtex1Nearest = true;
 
 // ---- Atmosphere ----
 
