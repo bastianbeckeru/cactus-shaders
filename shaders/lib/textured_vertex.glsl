@@ -92,8 +92,9 @@ void main()
 
     //Fog takes the same afternoon/sunset colors as the sky horizon, so distant terrain blends in.
     vec3 viewDir = normalize(pos);
-    hazeMul = 1.0 + 0.8 * sunsetAmount(sunDir, rainStrength);
-    fogColor = sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength);
+    //In rain the distance turns into a gray mist.
+    hazeMul = (1.0 + 0.8 * sunsetAmount(sunDir, rainStrength)) * (1.0 + 1.5 * rainStrength);
+    fogColor = rainySky(sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength), rainStrength);
 
 #ifdef SHADOWS
     //Shadow lookup position, pushed out along the normal by a few shadow texels (more for softer

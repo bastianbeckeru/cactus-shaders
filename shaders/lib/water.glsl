@@ -41,7 +41,7 @@ vec3 waterSkyReflection(vec3 r, vec3 zenith, vec3 horizon, vec3 sunDir, float ra
 {
     float y = pow(clamp(r.y, 0.0001, 1.0), 0.333);
     vec3 c = mix(horizon, zenith, smoothstep(0.0, 1.0, y));
-    c = sunsetSky(c, r, sunDir, rain);
+    c = rainySky(sunsetSky(c, r, sunDir, rain), rain);
     //A touch darker than the sky itself, so the surface does not look milky.
     return toLinear(c) * 0.85;
 }

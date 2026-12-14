@@ -11,8 +11,8 @@
 // 0.20, 0.29, 0.32), as in MakeUp.
 const vec3 UNDERWATER_COLOR = vec3(0.032, 0.068, 0.084);
 // Absorption per block, relative to WATER_DENSITY: red goes first, blue last. At the default
-// density, half the color is gone at about 25 blocks.
-const vec3 UNDERWATER_ABSORB = vec3(0.080, 0.050, 0.045);
+// density, about a third of the color is gone at 10 blocks and half at 17.
+const vec3 UNDERWATER_ABSORB = vec3(0.120, 0.075, 0.068);
 
 // Fog color (linear). skyCol: vanilla sky color (sRGB), which follows the time of day and rain.
 // eyeSky: 0-1 sky light at the camera, lower deep down.

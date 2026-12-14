@@ -36,6 +36,7 @@ void main()
         vec3 viewDir = normalize(skyPos);
         col.rgb = hazySky(col.rgb, viewDir.y);
         col.rgb = sunsetSky(col.rgb, viewDir, sunDir, rainStrength);
+        col.rgb = rainySky(col.rgb, rainStrength);
         //Halo around the sun; at sunset it grows into a wide warm glow over that part of the sky.
         float c = max(dot(viewDir, sunDir), 0.0);
         float c2 = c * c;

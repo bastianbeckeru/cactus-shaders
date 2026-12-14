@@ -59,6 +59,8 @@ const bool shadowHardwareFiltering = true;
 // Pixel clouds: vanilla's cloud layout, drawn with soft edges, shading and sunset color. They also
 // show in water reflections and from underwater. Off = vanilla clouds.
 #define PIXEL_CLOUDS
+// How much of the sky Pixel clouds cover (1 = the vanilla outline; lower makes every cloud smaller).
+#define CLOUD_AMOUNT 0.6 // [0.4 0.6 0.8 1.0]
 // Edge softness of Pixel clouds (0 = crisp, rounded cells; 1 = soft and fluffy).
 #define CLOUD_SOFTNESS 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).

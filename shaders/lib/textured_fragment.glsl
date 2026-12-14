@@ -235,7 +235,9 @@ void main()
                 refl = mix(deep, underwaterFog(texture2D(colortex4, ruv).rgb, REACH, deep) * 0.8, fade);
             }
 #endif
-            col = mix(behind, refl, R);
+            //The world above, seen through the surface, is tinted and a little hazy.
+            vec3 above = mix(behind * vec3(0.80, 0.92, 0.96), deep, 0.15);
+            col = mix(above, refl, R);
         }
         albedo.a = 1.0;
     }

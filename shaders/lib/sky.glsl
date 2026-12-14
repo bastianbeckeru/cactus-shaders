@@ -21,6 +21,14 @@ vec3 hazySky(vec3 col, float dirY)
     return mix(col, hazeCol, horizon * SKY_HAZE * 0.7);
 }
 
+// Overcast: in rain the sky, fog and their reflections turn a soft gray instead of vanilla's
+// saturated blue (MakeUp-like). col: sRGB.
+vec3 rainySky(vec3 col, float rain)
+{
+    float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    return mix(col, vec3(l) * vec3(0.96, 0.98, 1.03), rain * 0.7);
+}
+
 // col: vanilla sky or fog color (sRGB). dir: normalized world view direction. sunDir: world sun direction.
 vec3 sunsetSky(vec3 col, vec3 dir, vec3 sunDir, float rain)
 {
