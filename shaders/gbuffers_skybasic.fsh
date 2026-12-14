@@ -26,7 +26,9 @@ void main()
     //Pixel: sunset colors and halo only on the sky gradient itself, not on stars or the sunset fan.
     if (renderStage == MC_RENDER_STAGE_SKY && isEyeInWater == 0)
     {
-        col.rgb = sunsetSky(col.rgb, normalize(skyPos), sunDir, rainStrength);
+        vec3 viewDir = normalize(skyPos);
+        col.rgb = hazySky(col.rgb, viewDir.y);
+        col.rgb = sunsetSky(col.rgb, viewDir, sunDir, rainStrength);
         float halo = sunHalo(dot(normalize(skyPos), sunDir));
         col.rgb += sunHaloColor(sunDir.y, rainStrength) * halo * SUN_GLOW;
     }

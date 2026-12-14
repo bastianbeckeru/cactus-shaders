@@ -49,3 +49,7 @@ option.VIGNETTE=Viñeta
 option.VIGNETTE.comment=Oscurece las esquinas de la pantalla. 0 es apagada.
 option.SKY_SUNSET=Cielo de atardecer
 option.SKY_SUNSET.comment=El horizonte se tiñe de naranja y rosado durante la tarde. 0 es el cielo vanilla.
+option.SKY_HAZE=Horizonte brumoso
+option.SKY_HAZE.comment=El cielo pierde saturación hacia el horizonte, como aire húmedo. 0 es el cielo vanilla.
+option.FOLIAGE_WARMTH=Calidez del follaje
+option.FOLIAGE_WARMTH.comment=Empuja los verdes levemente hacia el amarillo, como hojas al sol. 0 es ninguna.

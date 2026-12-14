@@ -8,12 +8,15 @@
 const float LM_MIN = 0.5 / 16.0;
 
 const vec3 SUN_NOON   = vec3(1.00, 0.92, 0.80);
-const vec3 SUN_GOLDEN = vec3(1.00, 0.55, 0.25);
-const vec3 SKY_DAY    = vec3(0.62, 0.78, 1.00);
-const vec3 SKY_RAIN   = vec3(0.80, 0.84, 0.90);
+const vec3 SUN_GOLDEN = vec3(1.00, 0.62, 0.32);
+// Sky light is nearly neutral: a strongly blue fill turns green foliage gray and muddy.
+const vec3 SKY_DAY    = vec3(0.92, 0.96, 1.00);
+const vec3 SKY_RAIN   = vec3(0.85, 0.87, 0.90);
 const vec3 SKY_NIGHT  = vec3(0.045, 0.060, 0.110);
 const vec3 MOON_COLOR = vec3(0.55, 0.65, 1.00);
 const vec3 TORCH_TINT = vec3(1.30, 0.95, 0.58);
+// Sunlight passing through leaves comes out warm yellow-green.
+const vec3 LEAF_TRANSMIT = vec3(1.00, 0.95, 0.55);
 
 float luma(vec3 c)
 {
@@ -26,31 +29,48 @@ float daylight(vec3 sunDirWorld, float rain)
     return smoothstep(-0.05, 0.15, sunDirWorld.y) * (1.0 - rain);
 }
 
-// Per vertex. n: world normal. sunDir: world sun direction. rain: 0-1.
+// Softened Lambert: same at 0 and 1, brighter in between, so faces still read as sunlit
+// when the sun is low (a top face with the sun at 28 degrees gets 72% instead of 47%).
+float softLambert(float nDotL)
+{
+    float x = clamp(nDotL, 0.0, 1.0);
+    return 1.0 - (1.0 - x) * (1.0 - x);
+}
+
+// Per vertex. n: world normal. sunDir: world sun direction. rain: 0-1. foliage: 1 for leaves.
 // direct: sun or moon light reaching this face before shadows. ambient: sky light on this face.
-void skyLight(vec3 n, vec3 sunDir, float rain, out vec3 direct, out vec3 ambient)
+void skyLight(vec3 n, vec3 sunDir, float rain, float foliage, out vec3 direct, out vec3 ambient)
 {
     float day = smoothstep(-0.05, 0.15, sunDir.y);
     float night = 1.0 - day;
     float golden = 1.0 - smoothstep(0.05, 0.45, sunDir.y);
     float clear = 1.0 - rain;
 
-    // Sun: warm, dimmer and more orange near the horizon, mostly gone under rain clouds.
+    // Sun: warm, gold near the horizon. Color is normalized to keep its brightness, and it only
+    // dims right at the horizon, so a low morning sun still lights the world.
     vec3 sunCol = mix(vec3(1.0), mix(SUN_NOON, SUN_GOLDEN, golden), SUN_WARMTH);
-    float sunStrength = SUN_INTENSITY * day * mix(0.12, 1.0, clear) * mix(0.55, 1.0, smoothstep(0.0, 0.35, sunDir.y));
-    float nDotSun = max(dot(n, sunDir), 0.0);
+    sunCol /= luma(sunCol);
+    float sunStrength = SUN_INTENSITY * day * mix(0.12, 1.0, clear) * mix(0.75, 1.0, smoothstep(0.0, 0.2, sunDir.y));
+
+    float nDotSun = dot(n, sunDir);
+    float sunLambert = softLambert(nDotSun);
+    // Leaves: light also passes through from behind, warm and softer.
+    sunLambert = mix(sunLambert, max(sunLambert, 0.45 * clamp(-nDotSun, 0.0, 1.0)), foliage);
+    vec3 sunTint = mix(vec3(1.0), LEAF_TRANSMIT, foliage * clamp(-nDotSun, 0.0, 1.0));
 
     // Moon: faint and cool, from the opposite side of the sky.
     vec3 moonDir = -sunDir;
     float moonStrength = 0.10 * night * mix(0.2, 1.0, clear) * smoothstep(0.0, 0.2, moonDir.y);
     float nDotMoon = max(dot(n, moonDir), 0.0);
 
-    direct = sunCol * sunStrength * nDotSun + MOON_COLOR * moonStrength * nDotMoon;
+    direct = sunCol * sunTint * sunStrength * sunLambert + MOON_COLOR * moonStrength * nDotMoon;
 
-    // Sky: cool by day, gray under rain, dark blue at night. Faces looking up see more of it.
+    // Sky: near-neutral by day, gray under rain, dark blue at night. Faces looking up see a bit
+    // more of it; leaves are lit from all around.
     vec3 skyDay = mix(SKY_DAY, SKY_RAIN, rain) * AMBIENT_LIGHT;
     vec3 skyNight = mix(vec3(luma(SKY_NIGHT)), SKY_NIGHT, MOON_COOL);
-    ambient = mix(skyNight, skyDay, day) * (0.7 + 0.3 * n.y);
+    float upness = mix(0.8 + 0.2 * n.y, 0.9, foliage);
+    ambient = mix(skyNight, skyDay, day) * upness;
 }
 
 // Per pixel. Returns the linear light on a surface.

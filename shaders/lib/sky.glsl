@@ -4,6 +4,17 @@
 const vec3 SUNSET_HORIZON = vec3(1.00, 0.56, 0.32);
 const vec3 SUNSET_WASH    = vec3(1.10, 0.92, 0.95);
 
+// Hazy horizon: the sky loses saturation and lightens toward the horizon, like humid air.
+// col: vanilla sky or fog color (sRGB). dirY: y of the normalized world view direction.
+vec3 hazySky(vec3 col, float dirY)
+{
+    float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float horizon = 1.0 - smoothstep(0.0, 0.5, max(dirY, 0.0));
+    vec3 hazeCol = mix(vec3(l), col, 0.35) * 1.08;
+    col = mix(col, mix(vec3(l), col, 0.8), SKY_HAZE);
+    return mix(col, hazeCol, horizon * SKY_HAZE * 0.7);
+}
+
 // 0 with the sun high, rising through the afternoon to 1 at sunset; 0 at night and in rain.
 float sunsetAmount(vec3 sunDir, float rain)
 {

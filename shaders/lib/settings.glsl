@@ -8,7 +8,7 @@
 // Sunlight color: 0 = neutral white, 1 = warm by day and deep gold at sunrise and sunset.
 #define SUN_WARMTH 0.7 // [0.0 0.25 0.5 0.7 0.85 1.0]
 // Sky light that fills shadows and faces turned away from the sun. Lower = darker, more contrasted shadows.
-#define AMBIENT_LIGHT 0.4 // [0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.6]
+#define AMBIENT_LIGHT 0.6 // [0.3 0.4 0.5 0.6 0.7 0.8]
 // Strength of torches, lanterns and other block light.
 #define BLOCK_LIGHT 1.2 // [0.8 1.0 1.2 1.4 1.6]
 // How much block light pulls toward a warm orange (0 = vanilla color).
@@ -46,6 +46,8 @@ const bool shadowHardwareFiltering = true;
 #define SMOOTH_FOG
 // Afternoon and sunset sky: the horizon turns orange and pink as the sun goes down (0 = vanilla sky).
 #define SKY_SUNSET 1.0 // [0.0 0.25 0.5 0.75 1.0]
+// Hazy horizon: the sky loses saturation toward the horizon, like humid air (0 = vanilla sky).
+#define SKY_HAZE 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Warm halo painted into the sky around the sun; the sun keeps its vanilla square shape (0 = vanilla).
 #define SUN_GLOW 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).
@@ -54,12 +56,14 @@ const bool shadowHardwareFiltering = true;
 // ---- Color (final pass) ----
 
 // Overall brightness before the tonemap.
-#define EXPOSURE 1.0 // [0.7 0.8 0.9 1.0 1.1 1.2 1.4]
+#define EXPOSURE 1.2 // [0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.6]
 // S-curve contrast (0 = none).
 #define CONTRAST 0.15 // [0.0 0.1 0.15 0.2 0.25 0.3 0.4]
 // Saturation boost that favors dull colors, so already vivid ones do not clip (0 = none, negative = more muted).
-#define VIBRANCE 0.05 // [-0.2 -0.1 0.0 0.05 0.1 0.2 0.3]
+#define VIBRANCE 0.2 // [-0.2 -0.1 0.0 0.1 0.2 0.3 0.4]
 // Slight warm white balance over the whole image (0 = none).
 #define GRADE_WARMTH 0.3 // [0.0 0.15 0.3 0.5 0.75 1.0]
+// Pushes greens slightly toward yellow, like sunlit foliage (0 = none).
+#define FOLIAGE_WARMTH 0.35 // [0.0 0.15 0.25 0.35 0.5 0.75]
 // Darkens the screen corners (0 = off).
 #define VIGNETTE 0.2 // [0.0 0.1 0.2 0.3 0.4]

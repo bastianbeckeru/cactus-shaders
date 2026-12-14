@@ -27,6 +27,7 @@ varying vec4 color;
 varying vec2 coord0;
 varying vec2 coord1;
 varying vec3 directLight;
+varying float foliage;
 varying vec3 ambientLight;
 varying vec3 fogColor;
 #ifdef SHADOWS
@@ -42,7 +43,7 @@ void main()
     float sunVis = 1.0;
 #ifdef SHADOWS
     if (sunInfo.y > 0.001 && coord1.y > 0.3)
-        sunVis = mix(1.0, shadowVisibility(shadowClip, sunInfo.x), sunInfo.y);
+        sunVis = mix(1.0, shadowVisibility(shadowClip, sunInfo.x, foliage), sunInfo.y);
 #endif
 
     vec3 light = surfaceLight(lightmap, coord1, directLight, ambientLight, sunVis) * (1.0 - blindness);

@@ -7,10 +7,11 @@ uniform sampler2DShadow shadowtex0;
 // shadowClip: undistorted shadow clip-space position, interpolated per vertex.
 // nDotL: surface normal against the light direction.
 // Returns 1 in direct light, 0 in shadow.
-float shadowVisibility(vec3 shadowClip, float nDotL)
+float shadowVisibility(vec3 shadowClip, float nDotL, float foliage)
 {
-    // Faces turned away from the light are shadowed by the block itself.
-    float facing = smoothstep(0.0, 0.08, nDotL);
+    // Faces turned away from the light are shadowed by the block itself (except leaves,
+    // which let light through).
+    float facing = max(smoothstep(0.0, 0.08, nDotL), foliage);
     if (facing <= 0.0) return 0.0;
 
     // Fade shadows out near the edge of the shadow map instead of cutting them.
