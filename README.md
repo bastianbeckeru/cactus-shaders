@@ -39,7 +39,7 @@ Measured on the same forest spot with each pack, on an AMD Ryzen 5 5500U laptop 
 | Pack | Preset | Shadows | Median FPS | Slowest 0.5% | Share of vanilla |
 |---|---|---|---|---|---|
 | No shaders | | | 204 | 135 | 100% |
-| **Cactus v1.1.0** | Medium (default) | Yes | **63** | **49** | **31%** |
+| **Cactus v1.0.0** | Medium (default) | Yes | **63** | **49** | **31%** |
 | MakeUp Ultra Fast 9.6 | Custom (2 options changed) | Yes | 44 | 37 | 22% |
 | Complementary Reimagined r5.9.3 | Potato | No | 38 | 36 | 19% |
 | Sildur's Vibrant v2.02 | Extreme | Yes | 19 | 11 | 9% |
