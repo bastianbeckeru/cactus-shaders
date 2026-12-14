@@ -13,6 +13,15 @@
 #define BLOCK_LIGHT 1.2 // [0.8 1.0 1.2 1.4 1.6]
 // How much block light pulls toward a warm orange (0 = vanilla color).
 #define TORCH_WARMTH 0.6 // [0.0 0.2 0.4 0.6 0.8 1.0]
+// Extra brightness within about two blocks of a torch or lamp: a warm hot spot (0 = vanilla curve).
+#define BLOCK_LIGHT_CORE 0.5 // [0.0 0.25 0.5 0.75 1.0]
+// Glow of light sources themselves: flames, lamp glass, glowstone, sea lanterns (0 = vanilla).
+#define EMISSIVE_STRENGTH 1.0 // [0.0 0.5 1.0 1.5 2.0]
+// Ambient occlusion: soft contact shadows in creases, under overhangs and at the foot of walls,
+// within 48 blocks. Six depth reads per pixel in the existing deferred pass.
+#define SSAO
+// How dark ambient occlusion gets.
+#define AO_STRENGTH 0.5 // [0.25 0.5 0.75 1.0]
 // Holding a torch, lantern or other light source lights up the surroundings, like a placed one.
 #define HAND_LIGHT
 // How far the held light reaches, relative to a placed block of the same light (1 = the same).

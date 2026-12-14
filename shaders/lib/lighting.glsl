@@ -94,6 +94,10 @@ vec3 surfaceLight(sampler2D lightmapTex, vec2 lmCoord, vec3 direct, vec3 ambient
     // setting, night vision, the darkness effect and the Nether/End ambient light.
     vec3 block = toLinear(texture2D(lightmapTex, vec2(lmCoord.x, LM_MIN)).rgb);
     block *= mix(vec3(1.0), TORCH_TINT, TORCH_WARMTH * smoothstep(0.1, 0.7, blockLevel)) * BLOCK_LIGHT;
+    // Warm core: within about two blocks of a light (levels 13-15) it gets brighter, so each torch
+    // has a hot spot instead of vanilla's even spread. The rest of the curve is vanilla's.
+    float core = smoothstep(0.8, 1.0, blockLevel);
+    block *= 1.0 + BLOCK_LIGHT_CORE * 0.8 * core * core;
 
     // Sky light falls off quickly under cover; direct light needs an almost open sky
     // (guards against light leaking into caves where the shadow map does not reach).

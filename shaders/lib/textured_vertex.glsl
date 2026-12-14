@@ -45,6 +45,8 @@ varying vec2 coord1;
 varying vec3 directLight;
 //1 for leaves: light passes through and they do not shadow each other.
 varying float foliage;
+//1 for light sources (block id 4): their bright pixels glow.
+varying float emissive;
 varying vec3 ambientLight;
 //Vanilla fog color with the sky's sunset tint. sRGB.
 varying vec3 fogColor;
@@ -77,6 +79,7 @@ void main()
 
     vec3 sunDir = pxSunDir;
     foliage = (mc_Entity == 3.0) ? 1.0 : 0.0;
+    emissive = (mc_Entity == 4.0) ? 1.0 : 0.0;
     skyLight(normal, sunDir, rainStrength, foliage, directLight, ambientLight);
 
 #ifdef WATER_PROGRAM

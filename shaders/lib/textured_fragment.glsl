@@ -62,6 +62,7 @@ varying vec2 coord0;
 varying vec2 coord1;
 varying vec3 directLight;
 varying float foliage;
+varying float emissive;
 varying vec3 ambientLight;
 varying vec3 fogColor;
 varying float hazeMul;
@@ -98,6 +99,14 @@ void main()
 
     vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis, wet) * (1.0 - blindness);
     vec3 col = toLinear(albedo.rgb) * light;
+
+    //Light sources: the bright part of the texture (flame, lamp glass, glowstone) glows on its own,
+    //warm, so the source stands out from the wall it lights. The stick of a torch does not.
+    if (emissive > 0.5)
+    {
+        float l = dot(albedo.rgb, vec3(0.2126, 0.7152, 0.0722));
+        col += toLinear(albedo.rgb) * smoothstep(0.45, 0.85, l) * EMISSIVE_STRENGTH * (1.0 - blindness);
+    }
 
 #ifdef WATER_PROGRAM
     if (isWater > 0.5)
