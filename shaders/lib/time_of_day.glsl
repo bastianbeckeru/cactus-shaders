@@ -9,7 +9,8 @@
 float sunsetAmount(vec3 sunDir, float rain)
 {
     float aboveHorizon = smoothstep(-0.12, 0.02, sunDir.y);
-    float low = 1.0 - smoothstep(0.15, 0.6, sunDir.y);
+    // Starts around time 8700 (sun at ~45 degrees) and peaks as the sun reaches the horizon.
+    float low = 1.0 - smoothstep(0.1, 0.75, sunDir.y);
     // The sun rises in the east (+X) and sets in the west (-X).
     float evening = smoothstep(-0.15, 0.15, -sunDir.x);
     return low * aboveHorizon * (1.0 - rain) * SKY_SUNSET * mix(SUNRISE_STRENGTH, 1.0, evening);

@@ -31,6 +31,12 @@ uniform int isEyeInWater;
 varying vec4 color;
 //Diffuse texture coordinates.
 varying vec2 coord0;
+varying vec3 worldPos;
+
+//Sunset cloud tints (relative, brightness kept): peach where the sun and sky light them, dusty
+//blue underneath, after MakeUp.
+const vec3 CLOUD_SUNSET_LIT   = vec3(1.18, 0.85, 0.65);
+const vec3 CLOUD_SUNSET_SHADE = vec3(0.80, 0.86, 1.05);
 
 void main()
 {
@@ -39,18 +45,29 @@ void main()
     //Sample texture times Visibility.
     vec4 col = color * vec4(light,1) * texture2D(texture,coord0);
 
-    //Calculate fog intensity in or out of water.
+    vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+    float sunset = sunsetAmount(sunDir, rainStrength);
+
+    //Pixel: clouds keep their vanilla shape and shading; at sunset tops and sun-facing sides turn
+    //peach and undersides dusty blue. The face normal comes from screen derivatives (clouds are
+    //flat boxes), flipped toward the camera.
+    if (sunset > 0.0)
+    {
+        const vec3 W = vec3(0.2126, 0.7152, 0.0722);
+        vec3 n = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
+        if (dot(n, worldPos) > 0.0) n = -n;
+        float lit = clamp(0.5 + 0.5 * n.y + 0.5 * dot(n, sunDir), 0.0, 1.0);
+        vec3 tint = mix(CLOUD_SUNSET_SHADE / dot(CLOUD_SUNSET_SHADE, W), CLOUD_SUNSET_LIT / dot(CLOUD_SUNSET_LIT, W), lit);
+        col.rgb = mix(col.rgb, col.rgb * tint, sunset * 0.85);
+    }
+
+    //Fog toward the same sunset-tinted horizon color as the terrain.
+    vec3 viewDir = normalize(worldPos);
+    vec3 fogCol = (isEyeInWater > 0) ? gl_Fog.color.rgb :
+        sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength);
     float fog = (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):
     clamp((gl_FogFragCoord-gl_Fog.start) * gl_Fog.scale, 0., 1.);
-
-    //Apply the fog.
-    col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
-
-    //Pixel: clouds keep their vanilla shape; in the afternoon they pick up the sky's warm light.
-    vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
-    // Sunset: clouds turn pink-orange, keeping their brightness.
-    vec3 cloudTint = vec3(1.0, 0.80, 0.72) / dot(vec3(1.0, 0.80, 0.72), vec3(0.2126, 0.7152, 0.0722));
-    col.rgb = mix(col.rgb, col.rgb * cloudTint, 0.7 * sunsetAmount(sunDir, rainStrength));
+    col.rgb = mix(col.rgb, fogCol, fog);
 
     //Output the result.
     //Pixel: linear output; the final pass converts back to sRGB.

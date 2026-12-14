@@ -18,6 +18,8 @@ uniform mat4 gbufferModelViewInverse;
 //Pass vertex information to fragment shader.
 varying vec4 color;
 varying vec2 coord0;
+//Pixel: camera-relative world position, for the face normal and the view direction.
+varying vec3 worldPos;
 
 void main()
 {
@@ -28,6 +30,7 @@ void main()
     //Output position and fog to fragment shader.
     gl_Position = gl_ProjectionMatrix * gbufferModelView * vec4(pos,1);
     gl_FogFragCoord = length(pos);
+    worldPos = pos;
 
     //Output color to fragment shader.
     color = gl_Color;

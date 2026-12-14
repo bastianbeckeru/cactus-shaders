@@ -14,6 +14,8 @@ const vec3 SUN_GOLDEN = vec3(1.00, 0.62, 0.32);
 const vec3 SKY_DAY    = vec3(0.92, 0.96, 1.00);
 const vec3 SKY_RAIN   = vec3(0.85, 0.87, 0.90);
 const vec3 SKY_NIGHT  = vec3(0.045, 0.060, 0.110);
+// Sky light at sunset: the blue of the sky overhead, so shadows turn cool against the orange sun.
+const vec3 SKY_DUSK   = vec3(0.70, 0.84, 1.10);
 const vec3 MOON_COLOR = vec3(0.55, 0.65, 1.00);
 const vec3 TORCH_TINT = vec3(1.30, 0.95, 0.58);
 // Sunlight passing through leaves comes out warm yellow-green.
@@ -53,8 +55,8 @@ void skyLight(vec3 n, vec3 sunDir, float rain, float foliage, out vec3 direct, o
     vec3 sunCol = mix(vec3(1.0), mix(SUN_NOON, SUN_GOLDEN, golden), SUN_WARMTH);
     sunCol /= luma(sunCol);
     float sunStrength = SUN_INTENSITY * day * mix(0.12, 1.0, clear) * mix(0.75, 1.0, smoothstep(0.0, 0.2, sunDir.y));
-    // At sunset the sun weakens and turns gold, so the light reads as late afternoon.
-    sunStrength *= mix(1.0, 0.65, sunset);
+    // At sunset the sun weakens a little and turns gold.
+    sunStrength *= mix(1.0, 0.8, sunset);
 
     float nDotSun = dot(n, sunDir);
     float sunLambert = softLambert(nDotSun);
@@ -72,8 +74,8 @@ void skyLight(vec3 n, vec3 sunDir, float rain, float foliage, out vec3 direct, o
     // Sky: near-neutral by day, gray under rain, dark blue at night. Faces looking up see a bit
     // more of it; leaves are lit from all around.
     vec3 skyDay = mix(SKY_DAY, SKY_RAIN, rain) * AMBIENT_LIGHT;
-    // The sunset sky fills shadows with a dimmer pinkish light.
-    skyDay = mix(skyDay, skyDay * vec3(1.0, 0.85, 0.85) * 0.8, sunset);
+    // At sunset shadows fill with a dimmer blue light: warm sun against cool shade.
+    skyDay = mix(skyDay, SKY_DUSK / luma(SKY_DUSK) * luma(skyDay) * 0.85, sunset);
     vec3 skyNight = mix(vec3(luma(SKY_NIGHT)), SKY_NIGHT, MOON_COOL);
     float upness = mix(0.8 + 0.2 * n.y, 0.9, foliage);
     ambient = mix(skyNight, skyDay, day) * upness;

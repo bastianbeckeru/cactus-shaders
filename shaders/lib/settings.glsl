@@ -47,7 +47,7 @@ const bool shadowHardwareFiltering = true;
 // Sunset strength: sky gradient, golden sunlight and pink clouds as the sun goes down (0 = vanilla).
 #define SKY_SUNSET 1.0 // [0.0 0.25 0.5 0.75 1.0]
 // Sunrise strength relative to the sunset (1 = as strong as the sunset).
-#define SUNRISE_STRENGTH 0.5 // [0.0 0.25 0.5 0.75 1.0]
+#define SUNRISE_STRENGTH 0.75 // [0.0 0.25 0.5 0.75 1.0]
 // Hazy horizon: the sky loses saturation toward the horizon, like humid air (0 = vanilla sky).
 #define SKY_HAZE 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Warm halo painted into the sky around the sun; the sun keeps its vanilla square shape (0 = vanilla).

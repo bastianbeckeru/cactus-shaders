@@ -47,6 +47,8 @@ varying float foliage;
 varying vec3 ambientLight;
 //Vanilla fog color with the sky's sunset tint. sRGB.
 varying vec3 fogColor;
+//Haze multiplier: the distance gets hazier and golden at sunset.
+varying float hazeMul;
 #ifdef SHADOWS
 //Undistorted shadow clip position; x = N·L toward the shadow light, y = daylight (0 at night or in rain).
 varying vec3 shadowClip;
@@ -89,6 +91,7 @@ void main()
 
     //Fog takes the same afternoon/sunset colors as the sky horizon, so distant terrain blends in.
     vec3 viewDir = normalize(pos);
+    hazeMul = 1.0 + 0.8 * sunsetAmount(sunDir, rainStrength);
     fogColor = sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength);
 
 #ifdef SHADOWS

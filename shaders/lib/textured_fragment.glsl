@@ -57,6 +57,7 @@ varying vec3 directLight;
 varying float foliage;
 varying vec3 ambientLight;
 varying vec3 fogColor;
+varying float hazeMul;
 #ifdef SHADOWS
 varying vec3 shadowClip;
 varying vec2 sunInfo;
@@ -172,7 +173,7 @@ void main()
     else
     {
         float skyAtEye = float(eyeBrightnessSmooth.y) / 240.0;
-        col = applyAtmosphere(col, gl_FogFragCoord, far, skyAtEye, toLinear(fogColor));
+        col = applyAtmosphere(col, gl_FogFragCoord, far, skyAtEye, toLinear(fogColor), hazeMul);
     }
 
     gl_FragData[0] = vec4(col, albedo.a);
