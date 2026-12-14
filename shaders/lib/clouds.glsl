@@ -1,9 +1,11 @@
 // Cactus: clouds drawn over the visible sky in the deferred pass instead of vanilla's cloud geometry (shaders.properties turns
 // vanilla clouds off). Same layout as vanilla: Minecraft's own clouds.png (or the resource pack's),
 // one texel per 12x12 block cell, at the dimension's cloud height, drifting west. What changes:
-// smooth rounded edges, light that darkens thick parts, sunset color, and a fade into the distance.
+// smooth rounded edges, clean white in fair weather and gray with thick, darker cores in rain,
+// sunset color, and a fade into the distance.
 // Being part of the sky, they also show in the water reflection and through the water from below.
-// Cost: 8 reads of a tiny texture per visible sky pixel (none where terrain hides the sky).
+// Cost: 4 reads of a tiny texture per visible sky pixel, 8 in rain or at sunset (none where terrain
+// hides the sky).
 
 #ifndef CACTUS_CLOUD_LAYER
 #define CACTUS_CLOUD_LAYER
@@ -87,19 +89,20 @@ vec4 cloudLayer(vec3 dir, vec3 camPos, float time, vec3 sunDir, float rain, bool
     vec3 col = vec3(f * 0.9 + 0.1, f * 0.9 + 0.1, f * 0.85 + 0.15);
     col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11)) * 0.6), rain * 0.95);
 
-    //Volume: the middle of large clouds is thicker, so darker and slightly cool underneath; more
-    //so where the light (sun by day, moon by night) crosses more cloud. Edges stay bright. Under
-    //rain the layer is evenly gray.
+    //Fair weather: clean, evenly white clouds. Rain brings in volume: the middle of large clouds
+    //is thicker, so darker and slightly cool underneath; more so where the light (sun by day, moon
+    //by night) crosses more cloud. Edges stay bright. Gray, heavy clouds read as rain coming.
+    //The thickness lookup (4 reads) runs only when rain or a sunset uses it.
+    float sunset = pxSunsetAmt;
     vec3 L = (sunDir.y > -0.05) ? sunDir : -sunDir;
     vec2 toL = L.xz / max(L.y, 0.25) * 6.0;
-    float occ = (shaded ? cloudCoverage(hit + toL, time, t) : 0.5) * cov;
+    float occ = ((shaded && (rain > 0.0 || sunset > 0.0)) ? cloudCoverage(hit + toL, time, t) : 0.5) * cov;
     float thick = smoothstep(0.6, 1.0, cov);
-    float shade = mix(1.06 - 0.16 * thick - 0.12 * occ, 1.0, rain * 0.8);
-    col *= shade * mix(vec3(1.0), vec3(0.94, 0.96, 1.02), thick * (1.0 - rain));
+    vec3 volume = (1.06 - 0.16 * thick - 0.12 * occ) * mix(vec3(1.0), vec3(0.94, 0.96, 1.02), thick);
+    col *= mix(vec3(1.0), volume, rain);
 
     //Sunset: peach where the low sun reaches the cloud, dusty blue where it is shaded, brighter
     //near the sun (thin cloud scatters sunlight forward).
-    float sunset = pxSunsetAmt;
     if (sunset > 0.0)
     {
         float c = max(dot(dir, sunDir), 0.0);
