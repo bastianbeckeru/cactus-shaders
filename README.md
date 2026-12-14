@@ -4,12 +4,12 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (te
 
 ## Requirements
 
-- Minecraft Java with [Iris](https://irisshaders.dev) (developed on Minecraft 26.4, Iris 1.12 and Sodium 0.9).
-- No other mods needed.
+- Minecraft Java with [Iris](https://irisshaders.dev) 1.12 or newer (Sodium comes with it).
+- Developed and tested on Minecraft 26.4, Iris 1.12.4 and Sodium 0.9.4, on an AMD Ryzen 5 5500U (Vega 7 integrated graphics). Other GPUs should work; please report anything odd in [Issues](https://github.com/bastianbeckeru/cactus-shaders/issues).
 
 ## Features
 
-- **Lighting v2**: direct sunlight (warm, follows the real sun direction, shadowed) plus cool sky light that fills shadows plus warm block light, computed in linear HDR and compressed with a soft tonemap in the final pass. Vanilla's lightmap still drives block light, so the brightness setting, night vision, the darkness effect and Nether/End ambient keep working.
+- **Lighting**: direct sunlight (warm, follows the real sun direction, shadowed) plus cool sky light that fills shadows plus warm block light, computed in linear HDR and compressed with a soft tonemap in the final pass. Vanilla's lightmap still drives block light, so the brightness setting, night vision, the darkness effect and Nether/End ambient keep working.
 - **Light sources**: torches, lanterns, glowstone, sea lanterns, froglights, lamps and campfires glow on their bright pixels (flame, glass), and block light gets a warm hot spot within about two blocks of its source; the rest of the light curve stays vanilla's (flicker, brightness setting, night vision).
 - **Ambient occlusion**: soft contact shadows in creases, under overhangs, at the foot of walls and under mobs, from three pairs of depth samples in the existing deferred pass (paired so flat surfaces never darken, no halos around silhouettes), within 48 blocks.
 - **Handheld light**: holding a torch, lantern or any light source lights the surroundings like a placed block of the same light, through the vanilla light curve and the warm torch tint.
@@ -24,11 +24,11 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (te
 - **Color grade**: exposure, soft tonemap, gentle contrast, vibrance, warm white balance and a subtle vignette, in the existing final pass.
 - **Cheap**: one extra fullscreen pass, for ambient occlusion and the copy the water reads (plus an empty one that only builds the copy's mipmaps when the soft reflection is on). Scene buffers use a compact 4-byte HDR format, shadows use an adaptive filter (eight taps only in penumbras), the shadow pass writes depth only (solid terrain without even a texture read), and the sun, moon and sky light are computed once per frame on the CPU instead of per vertex. Turning shadows off skips the shadow pass entirely; in the Nether and the End nothing is drawn into it.
 
-The sky, sun and moon keep their vanilla shapes and textures, and clouds keep the vanilla layout. The options screen opens with Low, Medium and High profiles and the main settings (shadows, ambient occlusion, cloud style, shore reflection, handheld light); every effect has its own setting under Advanced Options.
+The sky, sun and moon keep their vanilla shapes and textures, and clouds keep the vanilla layout. The options screen opens with Low, Medium and High profiles and the main settings (shadows, ambient occlusion, cloud style, shore reflection, handheld light, waving plants); every effect has its own setting under Advanced Options.
 
 ## Install
 
-Download the repository as a zip (Code → Download ZIP), drop it into `.minecraft/shaderpacks/` without unzipping it, and select Cactus in Video Settings → Shader Packs.
+Download `Cactus-vX.Y.Z.zip` from [Releases](https://github.com/bastianbeckeru/cactus-shaders/releases), drop it into `.minecraft/shaderpacks/` without unzipping it, and select it in Video Settings → Shader Packs. (GitHub's "Download ZIP" button does not work: it nests the pack inside an extra folder.)
 
 For development, symlink this folder into `~/.minecraft/shaderpacks/` instead.
 
