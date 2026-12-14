@@ -51,7 +51,7 @@ varying float foliage;
 //1 for light sources (block id 4): their bright pixels glow.
 varying float emissive;
 varying vec3 ambientLight;
-//Vanilla fog color with the sky's sunset tint. sRGB.
+//Vanilla fog color with the sky's sunset tint. Linear.
 varying vec3 fogColor;
 //Haze multiplier: the distance gets hazier and golden at sunset.
 varying float hazeMul;
@@ -102,7 +102,7 @@ void main()
     vec3 viewDir = normalize(pos);
     //In rain the distance turns into a gray mist.
     hazeMul = (1.0 + 0.8 * sunsetAmount(sunDir, rainStrength)) * (1.0 + 1.5 * rainStrength);
-    fogColor = rainySky(sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength), rainStrength);
+    fogColor = toLinear(rainySky(sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength), rainStrength));
 
 #ifdef SHADOWS
     //Shadow lookup position, pushed out along the normal by a few shadow texels (more for softer
@@ -110,12 +110,13 @@ void main()
     vec3 lightDir = normalize(mat3(gbufferModelViewInverse) * shadowLightPosition);
     sunInfo = vec2(dot(normal, lightDir), daylight(sunDir, rainStrength));
 
-    vec4 sc = shadowProjection * (shadowModelView * vec4(pos, 1.0));
+    vec3 sc = (shadowProjection * (shadowModelView * vec4(pos, 1.0))).xyz;
     float texel = 2.0 * shadowDistance / float(shadowMapResolution);
     float bias = (1.0 + 0.5 * SHADOW_SOFTNESS) * texel * shadowDistortFactor(sc.xy) + 0.02;
     //Leaves look up the shadow map from about 1.5 blocks toward the light, so the rest of their
     //own canopy does not shadow them; other trees and terrain still do.
     vec3 offset = normal * bias + lightDir * (1.5 * foliage);
-    shadowClip = (shadowProjection * (shadowModelView * vec4(pos + offset, 1.0))).xyz;
+    //The shadow projection is orthographic, so the offset can be added after the transform.
+    shadowClip = sc + mat3(shadowProjection) * (mat3(shadowModelView) * offset);
 #endif
 }

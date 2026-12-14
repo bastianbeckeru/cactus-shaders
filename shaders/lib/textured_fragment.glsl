@@ -258,8 +258,8 @@ void main()
     if (mc_hasGlint()) col += toLinear(mc_sampleGlint());
 #endif
 
-    //Hurt and creeper flashes.
-    col = mix(col, toLinear(entityColor.rgb), entityColor.a);
+    //Hurt and creeper flashes (skipped, with their color conversion, when nothing flashes).
+    if (entityColor.a > 0.0) col = mix(col, toLinear(entityColor.rgb), entityColor.a);
 
     //Underwater: water absorption and scattering. Lava and powder snow: vanilla fog. Otherwise
     //eased fog plus distance haze.
@@ -275,7 +275,7 @@ void main()
     else
     {
         float skyAtEye = float(eyeBrightnessSmooth.y) / 240.0;
-        col = applyAtmosphere(col, gl_FogFragCoord, far, skyAtEye, toLinear(fogColor), hazeMul);
+        col = applyAtmosphere(col, gl_FogFragCoord, far, skyAtEye, fogColor, hazeMul);
     }
 
     gl_FragData[0] = vec4(col, albedo.a);
