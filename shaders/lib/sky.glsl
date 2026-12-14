@@ -3,12 +3,12 @@
 
 #include "/lib/time_of_day.glsl"
 
-// Sunset palette (sRGB), after MakeUp's "New Shoka" scheme: a narrow peach-orange band at the
-// horizon under a deep, dusty blue sky, plus a gold glow low on the sun's side. Warm against cool,
-// no lilac or pink.
-const vec3 SUNSET_ZENITH  = vec3(0.14, 0.24, 0.36);
-const vec3 SUNSET_HORIZON = vec3(1.00, 0.65, 0.38);
-const vec3 SUNSET_SUNSIDE = vec3(1.00, 0.55, 0.28);
+// Sunset palette (sRGB), after MakeUp: a long gradient from a pale peach-cream horizon through a
+// dusty mauve to a deep, muted blue overhead, plus an orange glow low on the sun's side.
+const vec3 SUNSET_HORIZON = vec3(1.00, 0.78, 0.58);
+const vec3 SUNSET_MID     = vec3(0.58, 0.50, 0.58);
+const vec3 SUNSET_ZENITH  = vec3(0.16, 0.25, 0.38);
+const vec3 SUNSET_SUNSIDE = vec3(1.00, 0.62, 0.35);
 
 // Hazy horizon: the sky loses saturation and lightens toward the horizon, like humid air.
 // col: vanilla sky or fog color (sRGB). dirY: y of the normalized world view direction.
@@ -28,17 +28,21 @@ vec3 sunsetSky(vec3 col, vec3 dir, vec3 sunDir, float rain)
     if (s <= 0.0) return col;
 
     const vec3 W = vec3(0.2126, 0.7152, 0.0722);
-    // pow(y, 1/3): the warm band hugs the horizon and the sky turns blue quickly above it.
-    float up = (dir.y > 0.0) ? smoothstep(0.0, 1.0, pow(min(dir.y, 1.0), 0.333)) : 0.0;
+    // sqrt spreads the warm part over the lower half of the sky; three stops keep the change from
+    // peach to blue gradual instead of two bands.
+    float u = (dir.y > 0.0) ? sqrt(min(dir.y, 1.0)) : 0.0;
     vec2 flatDir = dir.xz / max(length(dir.xz), 0.001);
     vec2 flatSun = sunDir.xz / max(length(sunDir.xz), 0.001);
     float toSun = dot(flatDir, flatSun) * 0.5 + 0.5;
 
-    vec3 grad = mix(SUNSET_HORIZON, SUNSET_ZENITH, up);
-    grad = mix(grad, SUNSET_SUNSIDE * 1.1, (1.0 - up) * toSun * toSun * 0.6);
+    vec3 grad = (u < 0.45) ? mix(SUNSET_HORIZON, SUNSET_MID, smoothstep(0.0, 0.45, u))
+                           : mix(SUNSET_MID, SUNSET_ZENITH, smoothstep(0.45, 0.9, u));
+    float low = 1.0 - u;
+    grad = mix(grad, SUNSET_SUNSIDE, low * low * toSun * toSun * toSun * 0.55);
 
     // Follow vanilla's brightness (the sky darkens on its own as the sun goes down), relative to
     // a typical clear-day sky.
     float bright = clamp(dot(col, W) / 0.6, 0.25, 1.2);
-    return mix(col, grad * bright, s * 0.9);
+    // Nearly replaces the vanilla blue, which is too saturated at this hour.
+    return mix(col, grad * bright, s * 0.95);
 }

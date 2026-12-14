@@ -35,7 +35,7 @@ varying vec3 worldPos;
 
 //Sunset cloud tints (relative, brightness kept): peach where the sun and sky light them, dusty
 //blue underneath, after MakeUp.
-const vec3 CLOUD_SUNSET_LIT   = vec3(1.18, 0.85, 0.65);
+const vec3 CLOUD_SUNSET_LIT   = vec3(1.15, 0.88, 0.70);
 const vec3 CLOUD_SUNSET_SHADE = vec3(0.80, 0.86, 1.05);
 
 void main()
@@ -48,21 +48,26 @@ void main()
     vec3 sunDir = pxSunDir;
     float sunset = sunsetAmount(sunDir, rainStrength);
 
-    //Pixel: clouds keep their vanilla shape and shading; at sunset tops and sun-facing sides turn
-    //peach and undersides dusty blue. The face normal comes from screen derivatives (clouds are
-    //flat boxes), flipped toward the camera.
+    //Pixel: clouds keep their vanilla shape and shading. At sunset they turn peach where the low sun
+    //reaches them (tops, undersides, sides facing it) and dusty blue only on sides facing away. The
+    //face normal comes from screen derivatives (clouds are flat boxes), flipped toward the camera.
+    //Near the sun they glow brighter, as thin cloud scatters sunlight forward.
+    vec3 viewDir = normalize(worldPos);
     if (sunset > 0.0)
     {
         const vec3 W = vec3(0.2126, 0.7152, 0.0722);
         vec3 n = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
         if (dot(n, worldPos) > 0.0) n = -n;
-        float lit = clamp(0.5 + 0.5 * n.y + 0.5 * dot(n, sunDir), 0.0, 1.0);
+        float lit = clamp(0.75 + 0.6 * dot(n, sunDir), 0.0, 1.0);
         vec3 tint = mix(CLOUD_SUNSET_SHADE / dot(CLOUD_SUNSET_SHADE, W), CLOUD_SUNSET_LIT / dot(CLOUD_SUNSET_LIT, W), lit);
+        float c = max(dot(viewDir, sunDir), 0.0);
+        float c2 = c * c;
+        float forward = c2 * c2 * c2 * c2;
+        tint *= 1.0 + 0.6 * forward;
         col.rgb = mix(col.rgb, col.rgb * tint, sunset * 0.85);
     }
 
     //Fog toward the same sunset-tinted horizon color as the terrain.
-    vec3 viewDir = normalize(worldPos);
     vec3 fogCol = (isEyeInWater > 0) ? gl_Fog.color.rgb :
         sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength);
     float fog = (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):
