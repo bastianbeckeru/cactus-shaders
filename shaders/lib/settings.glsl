@@ -57,16 +57,20 @@ const bool shadowHardwareFiltering = true;
 
 // ---- Water ----
 
-// Sky reflection on water, stronger at grazing angles (0 = vanilla water).
+// Sky and shore reflection on water, stronger at grazing angles (0 = no reflection).
 #define WATER_REFLECTION 1.0 // [0.0 0.25 0.5 0.75 1.0]
+// Water reflects trees and terrain on screen, not only the sky (one extra texture read).
+#define WATER_SCENE_REFLECTION
+// How murky the water is: higher makes deep water darker sooner. Shallow water stays clear.
+#define WATER_DENSITY 0.5 // [0.2 0.3 0.4 0.5 0.7 1.0]
 // Small animated ripples on the water surface (light only, the blocks do not move; 0 = flat).
 #define WATER_WAVES 1.0 // [0.0 0.5 1.0 1.5 2.0]
-// How much of the vanilla water texture detail stays (1 = vanilla, 0 = flat color).
-#define WATER_TEXTURE 0.6 // [0.0 0.2 0.4 0.6 0.8 1.0]
-// Water opacity relative to vanilla (1 = vanilla). Lower shows more of the bottom.
-#define WATER_OPACITY 0.65 // [0.4 0.5 0.65 0.8 1.0]
-// Saturation of the biome water color (1 = vanilla blue, 0 = gray).
-#define WATER_TINT 0.5 // [0.0 0.25 0.5 0.75 1.0]
+// How much the ripples bend what is seen through the water (0 = none).
+#define WATER_REFRACTION 1.0 // [0.0 0.5 1.0 1.5 2.0]
+// How much the biome water color (blue in most biomes, green in swamps) tints deep water (0 = none).
+#define WATER_TINT 0.35 // [0.0 0.2 0.35 0.5 0.75 1.0]
+// Vanilla water texture pattern on deep water (0 = none).
+#define WATER_TEXTURE 0.25 // [0.0 0.25 0.5 0.75 1.0]
 // Sun and moon highlight on water (0 = off).
 #define WATER_SPECULAR 1.0 // [0.0 0.5 1.0 1.5 2.0]
 
