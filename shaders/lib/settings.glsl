@@ -1,4 +1,7 @@
 // Cactus: user settings.
+
+// Pack version, shown on the main options screen (one value, nothing to change).
+#define CACTUS_VERSION 0 // [0]
 // Iris reads the "// [ ... ]" lists as the values shown in the shader options screen.
 
 // ---- Light (v2: sun + sky + block light, computed in linear HDR) ----
@@ -68,6 +71,8 @@ const bool shadowHardwareFiltering = true;
 // Cactus clouds: vanilla's cloud layout, drawn with soft edges, shading and sunset color. They also
 // show in water reflections and from underwater. Off = vanilla clouds.
 #define CACTUS_CLOUDS
+// Shape of Cactus clouds: 0 = rounded cells, 1 = vanilla's square cells with square corners.
+#define CLOUD_STYLE 0 // [0 1]
 // How much of the sky Cactus clouds cover (1 = the vanilla outline; lower makes every cloud smaller).
 #define CLOUD_AMOUNT 0.6 // [0.4 0.6 0.8 1.0]
 // Edge softness of Cactus clouds (0 = crisp, rounded cells; 1 = soft and fluffy).
@@ -79,8 +84,12 @@ const bool shadowHardwareFiltering = true;
 
 // Sky and shore reflection on water, stronger at grazing angles (0 = no reflection).
 #define WATER_REFLECTION 1.0 // [0.0 0.25 0.5 0.75 1.0]
-// Water reflects trees and terrain on screen, not only the sky (one extra texture read).
+// Water reflects trees and terrain on screen, not only the sky (two or three extra texture reads).
 #define WATER_SCENE_REFLECTION
+// Soft shore reflection, from mipmaps of the scene copy built once per frame (deferred1).
+#define WATER_REFLECTION_BLUR
+// How soft (mipmap level). Sharper where things meet the water.
+#define REFLECTION_BLUR 1.5 // [0.5 1.0 1.5 2.0 2.5 3.0]
 // How murky the water is: higher makes deep water darker sooner. Shallow water stays clear.
 #define WATER_DENSITY 0.5 // [0.2 0.3 0.4 0.5 0.7 1.0]
 // Small animated ripples on the water surface (light only, the blocks do not move; 0 = flat).

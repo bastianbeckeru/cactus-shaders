@@ -13,17 +13,17 @@
 
 /*
 const int colortex4Format = R11F_G11F_B10F;
+//Every pixel is written below each frame, so clearing it first would be wasted bandwidth.
+const bool colortex4Clear = false;
 */
 
 uniform sampler2D colortex0;
 #if defined SSAO || defined CACTUS_CLOUDS
 uniform sampler2D depthtex0;
-uniform mat4 gbufferProjection;
+#include "/lib/screen.glsl"
 #endif
 
 #ifdef CACTUS_CLOUDS
-#include "/lib/color_space.glsl"
-#include "/lib/time_of_day.glsl"
 #include "/lib/clouds.glsl"
 uniform mat4 gbufferModelViewInverse;
 uniform vec3 cameraPosition;
@@ -35,13 +35,6 @@ uniform int isEyeInWater;
 #endif
 
 #ifdef SSAO
-
-//Distance along the view axis for a depth buffer value.
-float linearDepth(float depth)
-{
-    return gbufferProjection[3][2] / (gbufferProjection[2][2] + 2.0 * depth - 1.0);
-}
-
 //0 (fully occluded) to 1 (open). Three pairs of samples on opposite sides of the pixel, about a
 //block around it in the world. On a flat surface one side of a pair is nearer and the other
 //farther, so they cancel; in a crease both are nearer and the pixel darkens. Samples much nearer
@@ -53,7 +46,7 @@ float ambientOcclusion(vec2 uv, float z)
     vec2 scale = vec2(gbufferProjection[0][0], gbufferProjection[1][1]) * (0.5 * RADIUS / z);
     //Per-pixel rotation (interleaved gradient noise): six samples cover all directions together
     //with the neighboring pixels.
-    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float noise = pixelNoise();
 
     //Pair i points at (i + noise) * 60 degrees: the first direction from one sine and cosine, the
     //next ones by turning it 60 degrees each time (instead of a sine and cosine per pair).
@@ -104,8 +97,7 @@ void main()
     {
         vec2 ray = (texcoord * 2.0 - 1.0) / vec2(gbufferProjection[0][0], gbufferProjection[1][1]);
         vec3 dir = normalize(mat3(gbufferModelViewInverse) * vec3(ray, -1.0));
-        vec4 cloud = cloudLayer(dir, cameraPosition, frameTimeCounter, pxSunDir, rainStrength,
-                                sunsetAmount(pxSunDir, rainStrength), true);
+        vec4 cloud = cloudLayer(dir, cameraPosition, frameTimeCounter, pxSunDir, rainStrength, true);
         //Blended in sRGB like the sky gradient itself, so the edges look as before. Covers the
         //sun, moon and stars drawn behind.
         if (cloud.a > 0.0)

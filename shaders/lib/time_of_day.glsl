@@ -4,16 +4,9 @@
 #ifndef CACTUS_TIME_OF_DAY
 #define CACTUS_TIME_OF_DAY
 
-// Computed once per frame in shaders.properties.
-uniform float pxSunset;
-uniform float pxEvening;
-
-// 0 with the sun high; rises from around time 8700 to 1 as the sun reaches the horizon; 0 at night
-// and in rain. The sunrise uses SUNRISE_STRENGTH of it. The arguments are kept for readability at
-// the call sites; the value is the same for the whole frame.
-float sunsetAmount(vec3 sunDir, float rain)
-{
-    return pxSunset * SKY_SUNSET * mix(SUNRISE_STRENGTH, 1.0, pxEvening);
-}
+// Computed once per frame in shaders.properties: 0 with the sun high; rises from around time 8700
+// to 1 as the sun reaches the horizon; 0 at night and in rain. SKY_SUNSET scales it, and the
+// sunrise gets SUNRISE_STRENGTH of it.
+uniform float pxSunsetAmt;
 
 #endif

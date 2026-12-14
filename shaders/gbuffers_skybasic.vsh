@@ -1,24 +1,18 @@
 // Cactus: sky gradient, stars and sunset fan. Same as vanilla plus a halo around the sun.
 #version 120
 
-uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
-uniform vec3 pxSunDir;
 
 varying vec4 color;
-//Direction of this sky vertex and of the sun, world space.
+//Direction of this sky vertex, world space.
 varying vec3 skyPos;
-varying vec3 sunDir;
 
 void main()
 {
-    vec3 pos = (gl_ModelViewMatrix * gl_Vertex).xyz;
-    pos = (gbufferModelViewInverse * vec4(pos,1)).xyz;
-
-    gl_Position = gl_ProjectionMatrix * gbufferModelView * vec4(pos,1);
-    gl_FogFragCoord = length(pos);
+    vec4 viewPos = gl_ModelViewMatrix * gl_Vertex;
+    gl_Position = gl_ProjectionMatrix * viewPos;
+    skyPos = mat3(gbufferModelViewInverse) * viewPos.xyz + gbufferModelViewInverse[3].xyz;
+    gl_FogFragCoord = length(skyPos);
 
     color = gl_Color;
-    skyPos = pos;
-    sunDir = pxSunDir;
 }

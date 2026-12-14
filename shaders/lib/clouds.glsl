@@ -8,26 +8,32 @@
 #ifndef CACTUS_CLOUD_LAYER
 #define CACTUS_CLOUD_LAYER
 
+#include "/lib/sky.glsl"
+
 uniform sampler2D cloudtex;
 uniform float cloudHeight;
 //Clouds only in dimensions with a sky (the Overworld); never in the Nether or the End.
 uniform bool hasSkylight;
 
-// Sunset tints (relative, brightness kept): peach where the low sun reaches, dusty blue in shade.
-const vec3 CLOUD_SUNSET_LIT   = vec3(1.15, 0.88, 0.70);
-const vec3 CLOUD_SUNSET_SHADE = vec3(0.80, 0.86, 1.05);
-// Clouds right around the low sun glow orange, like the sky behind them.
-const vec3 CLOUD_SUNSET_GLOW  = vec3(1.25, 0.75, 0.45);
-
-// 0-1 cloud coverage at absolute world xz, smoothly interpolated between the 12-block cells.
+// 0-1 cloud coverage at absolute world xz, interpolated between the 12-block cells.
 // time: seconds (frameTimeCounter). The drift of 3072 blocks (one texture repeat) per hour makes
 // the hourly wrap of frameTimeCounter seamless; about 0.85 blocks per second, close to vanilla.
-float cloudCoverage(vec2 xz, float time)
+// t: distance along the view ray, used by squared clouds to soften their edges far away.
+float cloudCoverage(vec2 xz, float time, float t)
 {
     vec2 p = vec2(xz.x + time * 0.85333333, xz.y) / 12.0 - 0.5;
     vec2 i = floor(p);
     vec2 f = p - i;
+#if CLOUD_STYLE == 1
+    //Squared: the blend between cells is squeezed into a narrow band at the cell border, so
+    //clouds keep vanilla's 12-block squares with square corners. The band widens with distance
+    //(antialiasing) and reaches the rounded curve at about 440 blocks.
+    float e = min(0.06 + t / 1000.0, 0.5);
+    f = smoothstep(0.5 - e, 0.5 + e, f);
+#else
+    //Rounded: smooth blend across the whole cell.
     f = f * f * (3.0 - 2.0 * f);
+#endif
     const float S = 1.0 / 256.0;
     vec2 uv = (i + 0.5) * S;
     float a = texture2D(cloudtex, fract(uv)).r;
@@ -63,16 +69,16 @@ float cloudOpacity(vec3 dir, vec3 camPos, float time)
 {
     vec2 hit; float t;
     if (!cloudHit(dir, camPos, hit, t)) return 0.0;
-    return cloudAlpha(cloudCoverage(hit, time), t);
+    return cloudAlpha(cloudCoverage(hit, time, t), t);
 }
 
 // sRGB color and opacity of the clouds along dir. sunDir: world sun direction. shaded: false skips
 // the thickness lookup (4 reads), for reflections where the detail is not visible.
-vec4 cloudLayer(vec3 dir, vec3 camPos, float time, vec3 sunDir, float rain, float sunset, bool shaded)
+vec4 cloudLayer(vec3 dir, vec3 camPos, float time, vec3 sunDir, float rain, bool shaded)
 {
     vec2 hit; float t;
     if (!cloudHit(dir, camPos, hit, t)) return vec4(0.0);
-    float cov = cloudCoverage(hit, time);
+    float cov = cloudCoverage(hit, time, t);
     float a = cloudAlpha(cov, t);
     if (a <= 0.0) return vec4(0.0);
 
@@ -86,24 +92,24 @@ vec4 cloudLayer(vec3 dir, vec3 camPos, float time, vec3 sunDir, float rain, floa
     //rain the layer is evenly gray.
     vec3 L = (sunDir.y > -0.05) ? sunDir : -sunDir;
     vec2 toL = L.xz / max(L.y, 0.25) * 6.0;
-    float occ = (shaded ? cloudCoverage(hit + toL, time) : 0.5) * cov;
+    float occ = (shaded ? cloudCoverage(hit + toL, time, t) : 0.5) * cov;
     float thick = smoothstep(0.6, 1.0, cov);
     float shade = mix(1.06 - 0.16 * thick - 0.12 * occ, 1.0, rain * 0.8);
     col *= shade * mix(vec3(1.0), vec3(0.94, 0.96, 1.02), thick * (1.0 - rain));
 
     //Sunset: peach where the low sun reaches the cloud, dusty blue where it is shaded, brighter
     //near the sun (thin cloud scatters sunlight forward).
+    float sunset = pxSunsetAmt;
     if (sunset > 0.0)
     {
-        const vec3 W = vec3(0.2126, 0.7152, 0.0722);
         float c = max(dot(dir, sunDir), 0.0);
         float c2 = c * c;
         float c4 = c2 * c2;
         //Within about 45 degrees of the sun, clouds are lit through even where they are thick.
         float lit = clamp(0.75 - 0.6 * sunDir.y * sign(dir.y), 0.0, 1.0) * mix(1.0, 0.6, occ);
         lit = max(lit, c4);
-        vec3 tint = mix(CLOUD_SUNSET_SHADE / dot(CLOUD_SUNSET_SHADE, W), CLOUD_SUNSET_LIT / dot(CLOUD_SUNSET_LIT, W), lit);
-        tint = mix(tint, CLOUD_SUNSET_GLOW / dot(CLOUD_SUNSET_GLOW, W), c4 * 0.7);
+        vec3 tint = mix(CLOUD_SUNSET_SHADE / luma(CLOUD_SUNSET_SHADE), CLOUD_SUNSET_LIT / luma(CLOUD_SUNSET_LIT), lit);
+        tint = mix(tint, CLOUD_SUNSET_GLOW / luma(CLOUD_SUNSET_GLOW), c4 * 0.7);
         tint *= 1.0 + 0.6 * c4 * c4;
         col = mix(col, col * tint, sunset * 0.85);
     }

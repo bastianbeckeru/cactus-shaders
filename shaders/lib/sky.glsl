@@ -1,6 +1,10 @@
 // Cactus: afternoon and sunset sky colors, shared by the sky, the fog and the clouds,
-// so the horizon, distant terrain and clouds always agree.
+// so the horizon, distant terrain and clouds always agree. Requires settings.glsl.
 
+#ifndef CACTUS_SKY
+#define CACTUS_SKY
+
+#include "/lib/color_space.glsl"
 #include "/lib/time_of_day.glsl"
 
 // Sunset palette (sRGB), after MakeUp: a long gradient from a pale peach-cream horizon through a
@@ -9,12 +13,17 @@ const vec3 SUNSET_HORIZON = vec3(1.00, 0.78, 0.58);
 const vec3 SUNSET_MID     = vec3(0.64, 0.56, 0.52);
 const vec3 SUNSET_ZENITH  = vec3(0.16, 0.25, 0.38);
 const vec3 SUNSET_SUNSIDE = vec3(1.00, 0.62, 0.35);
+// Sunset cloud tints (relative, brightness kept): peach where the low sun reaches, dusty blue in
+// shade, orange right around the sun. Used by Cactus clouds and by vanilla clouds when those are on.
+const vec3 CLOUD_SUNSET_LIT   = vec3(1.15, 0.88, 0.70);
+const vec3 CLOUD_SUNSET_SHADE = vec3(0.80, 0.86, 1.05);
+const vec3 CLOUD_SUNSET_GLOW  = vec3(1.25, 0.75, 0.45);
 
 // Hazy horizon: the sky loses saturation and lightens toward the horizon, like humid air.
 // col: vanilla sky or fog color (sRGB). dirY: y of the normalized world view direction.
 vec3 hazySky(vec3 col, float dirY)
 {
-    float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    float l = luma(col);
     float horizon = 1.0 - smoothstep(0.0, 0.5, max(dirY, 0.0));
     vec3 hazeCol = mix(vec3(l), col, 0.35) * 1.08;
     col = mix(col, mix(vec3(l), col, 0.8), SKY_HAZE);
@@ -25,17 +34,15 @@ vec3 hazySky(vec3 col, float dirY)
 // saturated blue (MakeUp-like). col: sRGB.
 vec3 rainySky(vec3 col, float rain)
 {
-    float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-    return mix(col, vec3(l) * vec3(0.96, 0.98, 1.03), rain * 0.7);
+    return mix(col, vec3(luma(col)) * vec3(0.96, 0.98, 1.03), rain * 0.7);
 }
 
 // col: vanilla sky or fog color (sRGB). dir: normalized world view direction. sunDir: world sun direction.
-vec3 sunsetSky(vec3 col, vec3 dir, vec3 sunDir, float rain)
+vec3 sunsetSky(vec3 col, vec3 dir, vec3 sunDir)
 {
-    float s = sunsetAmount(sunDir, rain);
+    float s = pxSunsetAmt;
     if (s <= 0.0) return col;
 
-    const vec3 W = vec3(0.2126, 0.7152, 0.0722);
     // sqrt spreads the warm part over the lower half of the sky; three stops keep the change from
     // peach to blue gradual instead of two bands.
     float u = (dir.y > 0.0) ? sqrt(min(dir.y, 1.0)) : 0.0;
@@ -50,7 +57,9 @@ vec3 sunsetSky(vec3 col, vec3 dir, vec3 sunDir, float rain)
 
     // Follow vanilla's brightness (the sky darkens on its own as the sun goes down), relative to
     // a typical clear-day sky.
-    float bright = clamp(dot(col, W) / 0.6, 0.25, 1.2);
+    float bright = clamp(luma(col) / 0.6, 0.25, 1.2);
     // Nearly replaces the vanilla blue, which is too saturated at this hour.
     return mix(col, grad * bright, s * 0.95);
 }
+
+#endif

@@ -2,10 +2,12 @@
 // the first surface on screen (the water surface included). So things above the water, seen from
 // below through the surface, only fade by the water in between, as in MakeUp. Light is absorbed per
 // block, red first, and replaced by light scattered by the water itself: dark teal.
-// Requires color_space.glsl and settings.glsl.
+// Requires settings.glsl.
 
 #ifndef CACTUS_UNDERWATER
 #define CACTUS_UNDERWATER
+
+#include "/lib/color_space.glsl"
 
 // Scattered light at full daylight near the surface: grayish blue-teal (linear; about sRGB
 // 0.20, 0.29, 0.32), as in MakeUp.
@@ -18,7 +20,7 @@ const vec3 UNDERWATER_ABSORB = vec3(0.120, 0.075, 0.068);
 // eyeSky: 0-1 sky light at the camera, lower deep down.
 vec3 underwaterColor(vec3 skyCol, float eyeSky)
 {
-    float day = dot(toLinear(skyCol), vec3(0.2126, 0.7152, 0.0722)) / 0.39;
+    float day = luma(toLinear(skyCol)) / 0.39;
     return UNDERWATER_COLOR * max(day, 0.04) * (0.25 + 0.75 * eyeSky);
 }
 

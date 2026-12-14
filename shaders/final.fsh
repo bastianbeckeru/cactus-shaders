@@ -11,6 +11,7 @@
 #include "/lib/sun.glsl"
 #include "/lib/color_space.glsl"
 #include "/lib/underwater.glsl"
+#include "/lib/screen.glsl"
 
 /*
 const int colortex0Format = R11F_G11F_B10F;
@@ -30,7 +31,6 @@ uniform float aspectRatio;
 uniform float rainStrength;
 //Underwater fog: depth of the first surface on screen, sky color and sky light at the camera.
 uniform sampler2D depthtex0;
-uniform mat4 gbufferProjection;
 uniform int isEyeInWater;
 uniform vec3 skyColor;
 uniform ivec2 eyeBrightnessSmooth;
@@ -55,7 +55,7 @@ void main()
     {
         float d = texture2D(depthtex0, coord0).r;
         //View-axis depth, then distance along the pixel's ray. The sky counts as very far.
-        float z = gbufferProjection[3][2] / (gbufferProjection[2][2] + 2.0 * d - 1.0);
+        float z = linearDepth(d);
         vec2 ndc = coord0 * 2.0 - 1.0;
         vec2 ray = ndc / vec2(gbufferProjection[0][0], gbufferProjection[1][1]);
         float dist = (d >= 1.0) ? 1000.0 : z * sqrt(1.0 + dot(ray, ray));
@@ -80,8 +80,7 @@ void main()
 
     //Dither by +-half an 8-bit step (interleaved gradient noise): hides banding in sky gradients
     //from the 8-bit display and the compact scene format.
-    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    col += (noise - 0.5) / 255.0;
+    col += (pixelNoise() - 0.5) / 255.0;
 
     gl_FragData[0] = vec4(col, 1.0);
 }

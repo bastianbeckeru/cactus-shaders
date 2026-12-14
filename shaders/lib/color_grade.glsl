@@ -1,5 +1,7 @@
 // Cactus: final color grade. A few multiplies per pixel in the final pass.
 
+#include "/lib/color_space.glsl"
+
 vec3 colorGrade(vec3 c, vec2 uv)
 {
     // Warm white balance.
@@ -7,7 +9,7 @@ vec3 colorGrade(vec3 c, vec2 uv)
 
     // Vibrance: push saturation more where it is low.
     float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float l = luma(c);
     c = mix(vec3(l), c, 1.0 + VIBRANCE * (1.0 - sat));
 
     // Foliage warmth: where green dominates, lift red a little so greens lean yellow.

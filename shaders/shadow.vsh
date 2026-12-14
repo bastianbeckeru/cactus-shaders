@@ -18,10 +18,10 @@ void main()
     gl_Position = ftransform();
     gl_Position.xyz = distortShadow(gl_Position.xyz);
 
-    // Water does not cast shadows (shadowTranslucent already keeps it out), and nothing does without a sky (Nether, End): push it outside
-    // the clip volume, so the GPU skips rasterizing it. (Iris cannot turn the pass off per
-    // dimension without a separate copy of the pack for each one.)
-    if (mc_Entity == 2.0 || !hasSkylight) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
+    // Nothing casts shadows without a sky (Nether, End): push it outside the clip volume, so the
+    // GPU skips rasterizing it. (Iris cannot turn the pass off per dimension without a separate
+    // copy of the pack for each one.) Water never gets here: shadowTranslucent keeps it out.
+    if (!hasSkylight) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
 
     solid = (mc_Entity == 3.0) ? 1.0 : 0.0;
     color = gl_Color;

@@ -9,8 +9,9 @@ uniform float frameTimeCounter;
 
 uniform sampler2D depthtex0;
 uniform mat4 gbufferProjection;
-uniform mat4 gbufferModelViewInverse;
+//Sun position in view space; world sun direction, per frame (shaders.properties).
 uniform vec3 sunPosition;
+uniform vec3 pxSunDir;
 uniform float rainStrength;
 uniform float blindness;
 uniform int isEyeInWater;
@@ -31,7 +32,7 @@ void main()
     coord0 = (gl_MultiTexCoord0).xy;
 
     //Cactus: computed once per corner of the screen, not per pixel.
-    sunHeight = normalize(mat3(gbufferModelViewInverse) * sunPosition).y;
+    sunHeight = pxSunDir.y;
     vec4 clip = gbufferProjection * vec4(sunPosition, 1.0);
     sunUV = clip.xy / clip.w * 0.5 + 0.5;
     glare = 0.0;
@@ -53,7 +54,7 @@ void main()
         visible *= onScreen ? 1.0 : 0.0;
 #ifdef CACTUS_CLOUDS
         //Clouds are painted into the sky (depth 1): check them directly.
-        visible *= 1.0 - cloudOpacity(normalize(mat3(gbufferModelViewInverse) * sunPosition), cameraPosition, frameTimeCounter);
+        visible *= 1.0 - cloudOpacity(pxSunDir, cameraPosition, frameTimeCounter);
 #endif
 
         //Strongest when the sun is near the center of the view.

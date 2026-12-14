@@ -17,7 +17,6 @@
 
 uniform int renderStage;
 uniform vec3 pxSunDir;
-uniform mat4 gbufferModelViewInverse;
 uniform float rainStrength;
 
 //Diffuse (color) texture.

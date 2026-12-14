@@ -4,16 +4,15 @@
 #include "/lib/settings.glsl"
 #include "/lib/sun.glsl"
 #include "/lib/sky.glsl"
-#include "/lib/color_space.glsl"
 
 uniform float blindness;
 uniform int isEyeInWater;
 uniform float rainStrength;
 uniform int renderStage;
+uniform vec3 pxSunDir;
 
 varying vec4 color;
 varying vec3 skyPos;
-varying vec3 sunDir;
 
 void main()
 {
@@ -28,14 +27,15 @@ void main()
     //Cactus: sunset colors and halo only on the sky gradient itself, not on stars or the sunset fan.
     if (renderStage == MC_RENDER_STAGE_SKY && isEyeInWater <= 1)
     {
+        vec3 sunDir = pxSunDir;
         vec3 viewDir = normalize(skyPos);
         col.rgb = hazySky(col.rgb, viewDir.y);
-        col.rgb = sunsetSky(col.rgb, viewDir, sunDir, rainStrength);
+        col.rgb = sunsetSky(col.rgb, viewDir, sunDir);
         col.rgb = rainySky(col.rgb, rainStrength);
         //Halo around the sun; at sunset it grows into a wide warm glow over that part of the sky.
         float c = max(dot(viewDir, sunDir), 0.0);
         float c2 = c * c;
-        float sunset = sunsetAmount(sunDir, rainStrength);
+        float sunset = pxSunsetAmt;
         float halo = sunHalo(c) * (1.0 + sunset) + sunset * 0.3 * c2 * c2 * c2;
         col.rgb += sunHaloColor(sunDir.y, rainStrength) * halo * SUN_GLOW;
         //Clouds are added over the visible sky in the deferred pass.

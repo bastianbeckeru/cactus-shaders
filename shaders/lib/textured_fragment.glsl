@@ -12,6 +12,7 @@
 #ifdef WATER_PROGRAM
 #include "/lib/sky.glsl"
 #include "/lib/water.glsl"
+#include "/lib/screen.glsl"
 #ifdef CACTUS_CLOUDS
 #include "/lib/clouds.glsl"
 #endif
@@ -25,19 +26,59 @@ uniform float viewHeight;
 uniform sampler2D colortex4;
 uniform sampler2D depthtex1;
 uniform mat4 gbufferModelView;
-uniform mat4 gbufferProjection;
-
-//Distance along the view axis for a depth buffer value (no matrix inverse needed).
-float linearDepth(float depth)
+uniform mat4 gbufferModelViewInverse;
+//World sun direction; the highlight's light (sun, or the moon at night) direction and full color,
+//linear. Per frame (shaders.properties).
+uniform vec3 pxSunDir;
+uniform vec3 pxSpecDir;
+uniform vec3 pxSpecLight;
+//Screen-space reflections read one point of the screen, on the camera ray toward a point far
+//along the reflected ray. What the screen shows there can be something much nearer the camera
+//(a tree next to the player, in front of distant water): it is not on the reflected ray, which
+//only moves away from the camera horizontally (reflection off level water keeps the horizontal
+//direction). Usable: points over half a block beyond the water point along the ray; not: points over
+//half a block before it. A looser margin let a tree standing just before the water (a birch beside
+//the player) show up in that water, as a patch of the wrong scene.
+//Horizontal distance from the water point to hit along the ray; rLen: the ray's horizontal length.
+float reflectionAlong(vec3 hit, vec3 waterPos, vec3 r, float rLen)
 {
-    return gbufferProjection[3][2] / (gbufferProjection[2][2] + 2.0 * depth - 1.0);
+    return dot(hit.xz - waterPos.xz, r.xz) / rLen;
+}
+
+//How usable the scene at screen uv is as the reflection of water point waterPos along r: the sky
+//always; terrain if it stands above the water, is not before the water point (see above) and
+//lies near the ray's height at its distance.
+//The read point sits 76 blocks out along the ray, so for something just past the water point (a
+//tree beside the player, a few blocks off) the screen shows it far above where the ray passes:
+//its image would land on the wrong water, a window onto another place. Far shores agree with the
+//ray within a fraction of their distance; such near mismatches do not, so things within a few
+//blocks of the camera must pass a height check.
+//x: usable 0-1. y: 1 if it is terrain (which hides the sun), 0 for the sky. z: how much the shown
+//thing is not on the ray (a near object in front, or off the ray's height; 0-1). w: distance from
+//the water point to what is shown.
+vec4 reflectionValid(vec2 uv, vec3 waterPos, vec3 r)
+{
+    float d = texture2D(depthtex1, uv).r;
+    if (d >= 1.0) return vec4(1.0, 0.0, 0.0, 256.0);
+    //Camera-relative world position of what the screen shows at uv.
+    vec3 view = vec3((uv * 2.0 - 1.0) / vec2(gbufferProjection[0][0], gbufferProjection[1][1]), -1.0) * linearDepth(d);
+    vec3 hit = mat3(gbufferModelViewInverse) * view;
+    float rLen = max(length(r.xz), 0.05);
+    float along = reflectionAlong(hit, waterPos, r, rLen);
+    float ahead = smoothstep(-0.5, 0.5, along);
+    //Height of the ray above the water once it is level with the hit, against the hit's height.
+    float rayH = min(max(along, 0.0) * r.y / rLen, 256.0);
+    float gap = abs(hit.y - waterPos.y - rayH);
+    float onRay = 1.0 - smoothstep(0.4 * along + 1.0, 0.8 * along + 2.0, gap);
+    //Only near things land far off: past 16 blocks the 76-block read agrees well enough, and
+    //judging them made distant trees blink as the camera moved up and down (a jump) or vanish
+    //when looking down at the water.
+    float use = ahead * mix(onRay, 1.0, smoothstep(6.0, 16.0, length(hit)));
+    return vec4(smoothstep(-0.6, 0.2, hit.y - waterPos.y) * use, 1.0, 1.0 - use, length(hit - waterPos));
 }
 varying float isWater;
 varying vec3 worldPos;
 varying vec3 worldNormal;
-varying vec3 lightDirW;
-varying vec3 specLight;
-varying vec3 sunDirW;
 #endif
 
 uniform sampler2D texture;
@@ -64,57 +105,64 @@ varying vec3 directLight;
 varying float foliage;
 varying float emissive;
 varying vec3 ambientLight;
+varying vec3 blockLightV;
+#ifdef WATER_PROGRAM
+varying vec3 ambientSky;
+#endif
 varying vec3 fogColor;
-varying float hazeMul;
+//Distance haze multiplier and 0-1 daylight (0 at night and in rain), per frame (shaders.properties).
+uniform float pxHazeMul;
 #ifdef SHADOWS
+uniform float pxDaylight;
 varying vec3 shadowClip;
-varying vec2 sunInfo;
+varying float sunNdotL;
 #endif
 
 void main()
 {
-    vec4 albedo = color * texture2D(texture, coord0);
+    vec4 tex = texture2D(texture, coord0);
+    vec4 albedo = color * tex;
 
     //1 in direct sun, 0 in shadow. Skipped at night, in rain and where no sky light reaches.
     float sunVis = 1.0;
     //Camera in water: lighting trusts the shadow map more than the dimmed sky light (lighting.glsl).
     float wet = (isEyeInWater == 1) ? 1.0 : 0.0;
 #ifdef SHADOWS
-    if (sunInfo.y > 0.001 && coord1.y > mix(0.3, 0.06, wet))
-        sunVis = mix(1.0, shadowVisibility(shadowClip, sunInfo.x, foliage), sunInfo.y);
+    if (pxDaylight > 0.001 && coord1.y > mix(0.3, 0.06, wet))
+        sunVis = mix(1.0, shadowVisibility(shadowClip, sunNdotL, foliage), pxDaylight);
 #endif
 
-    //Lightmap coordinate, with the held light added as block light.
-    vec2 lm = coord1;
+    //Block light from the vertices (as vanilla), or per pixel with a light in the hand.
+    vec3 block = blockLightV;
 #ifdef HAND_LIGHT
     //Like a placed torch: one light level less per block of distance from the player, through the
-    //same vanilla light curve and warm tint as block light.
+    //same vanilla light curve and warm tint as block light. The condition is the same for the whole
+    //frame, so the extra lightmap read is only paid while holding a light.
     float held = float(max(heldBlockLightValue, heldBlockLightValue2));
     if (held > 0.0)
     {
         float level = clamp((held * HAND_LIGHT_REACH - gl_FogFragCoord) / 15.0, 0.0, 1.0);
-        lm.x = max(lm.x, LM_MIN + level * 15.0 / 16.0);
+        block = blockLight(lightmap, max(coord1.x, LM_MIN + level * 15.0 / 16.0));
     }
 #endif
 
-    vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis, wet) * (1.0 - blindness);
+    //Sky and sun light come masked by the sky light level from the vertex shader.
+    vec3 light = (block + ambientLight + directLight * sunVis) * (1.0 - blindness);
     vec3 col = toLinear(albedo.rgb) * light;
 
     //Light sources: the bright part of the texture (flame, lamp glass, glowstone) glows on its own,
     //warm, so the source stands out from the wall it lights. The stick of a torch does not.
     if (emissive > 0.5)
     {
-        float l = dot(albedo.rgb, vec3(0.2126, 0.7152, 0.0722));
-        col += toLinear(albedo.rgb) * smoothstep(0.45, 0.85, l) * EMISSIVE_STRENGTH * (1.0 - blindness);
+        col += toLinear(albedo.rgb) * smoothstep(0.45, 0.85, luma(albedo.rgb)) * EMISSIVE_STRENGTH * (1.0 - blindness);
     }
 
 #ifdef WATER_PROGRAM
     if (isWater > 0.5)
     {
-        const vec3 W = vec3(0.2126, 0.7152, 0.0722);
         vec2 uv = gl_FragCoord.xy / vec2(viewWidth, viewHeight);
         vec3 viewDir = normalize(worldPos);
-        float dist = length(worldPos);
+        float dist = gl_FogFragCoord;
         vec3 n0 = normalize(worldNormal);
         float NdotE = abs(dot(n0, viewDir));
         bool above = (isEyeInWater == 0);
@@ -152,15 +200,14 @@ void main()
 
         //Light scattered by the water itself: dark teal, optionally tinted by the biome water
         //color and the vanilla texture, lit like any surface.
-        vec3 biome = color.rgb / max(dot(color.rgb, W), 0.001);
+        vec3 biome = color.rgb / max(luma(color.rgb), 0.001);
         vec3 scatter = WATER_SCATTER * mix(vec3(1.0), biome, WATER_TINT);
-        //Constant condition: the compiler drops both texture reads when the option is 0.
+        //Constant condition: the compiler drops the blurred read when the option is 0.
         if (WATER_TEXTURE > 0.0)
         {
-            float texL = dot(texture2D(texture, coord0).rgb, W) / max(dot(texture2D(texture, coord0, 4.0).rgb, W), 0.001);
+            float texL = luma(tex.rgb) / max(luma(texture2D(texture, coord0, 4.0).rgb), 0.001);
             scatter *= mix(1.0, texL, WATER_TEXTURE);
         }
-        vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis, wet) * (1.0 - blindness);
         vec3 body = behind * T + scatter * light * (1.0 - T);
 
         col = body;
@@ -175,47 +222,79 @@ void main()
 
             //Sky reflection; where the sky is hidden (under trees, in caves) a dim ambient color.
             float skyOpen = smoothstep(0.4, 0.95, coord1.y);
-            vec3 skyRefl = waterSkyReflection(r, skyColor, gl_Fog.color.rgb, sunDirW, rainStrength);
+            vec3 skyRefl = waterSkyReflection(r, skyColor, gl_Fog.color.rgb, pxSunDir, rainStrength);
 #ifdef CACTUS_CLOUDS
             //Clouds in the reflected sky (same darkening as the sky reflection).
             if (mirror > 0.0)
             {
-                vec4 cloud = cloudLayer(r, cameraPosition, frameTimeCounter, sunDirW, rainStrength, sunsetAmount(sunDirW, rainStrength), false);
+                vec4 cloud = cloudLayer(r, cameraPosition, frameTimeCounter, pxSunDir, rainStrength, false);
                 skyRefl = mix(skyRefl, toLinear(cloud.rgb) * 0.85, cloud.a * mirror);
             }
 #endif
-            vec3 refl = mix(ambientLight * 0.35, skyRefl, skyOpen);
+            vec3 refl = mix(ambientSky * 0.35, skyRefl, skyOpen);
+            //How much of the reflection shows terrain instead of sky: that terrain hides the
+            //reflected sun.
+            float terrainShown = 0.0;
 
 #ifdef WATER_SCENE_REFLECTION
             //Shore reflection: project a point far along the reflected ray onto the screen and read
             //the scene copy there. Skipped off screen and where it would show the bottom of the
             //water instead of something above it.
-            //Half the ripple slope: the shore image wobbles instead of breaking apart.
-            vec3 target = worldPos + reflect(viewDir, normalize(n0 + n)) * 76.0;
+            //A quarter of the ripple slope: one screen sample per pixel breaks apart under the full
+            //ripples, so the shore image only wobbles gently. The sky sheen, the sun highlight and
+            //the refraction keep the full ripples.
+            vec3 rs = reflect(viewDir, normalize(mix(n0, n, 0.25)));
+            vec3 target = worldPos + rs * 76.0;
             vec4 clip = gbufferProjection * (gbufferModelView * vec4(target, 1.0));
             if (clip.w > 0.0)
             {
                 vec2 ruv = clip.xy / clip.w * 0.5 + 0.5;
+                //Eased fade over the outer 10% of the screen, so the image does not end in a line.
                 vec2 edge = min(ruv, 1.0 - ruv);
-                float fade = clamp(min(edge.x, edge.y) * 12.0, 0.0, 1.0);
+                float fade = smoothstep(0.0, 0.1, min(edge.x, edge.y));
                 ruv = clamp(ruv, 0.0, 1.0);
-                float hitDepth = texture2D(depthtex1, ruv).r;
-                if (hitDepth < 1.0)
+                vec4 valid = reflectionValid(ruv, worldPos, rs);
+                //Something near the camera (a tree next to the player) hides the part of the scene
+                //the ray reflects. That part is not on screen at all: every screen-space reflection
+                //has this blind spot. One cheap try for a stand-in: the far shoreline straight ahead
+                //along the ray (the ray kept level, so it lands under the occluder's crown). One
+                //extra depth read, only on these pixels. (Searching sideways too pulled in scenery
+                //from elsewhere: a window onto another place.)
+                if (valid.x < 0.99 && valid.z > 0.01)
                 {
-                    //What the screen shows there lies on the camera ray toward target, at the
-                    //ratio of view depths (the camera is the origin of worldPos).
-                    float hitY = target.y * (linearDepth(hitDepth) / clip.w);
-                    fade *= smoothstep(-0.6, 0.2, hitY - worldPos.y);
+                    vec3 level = normalize(vec3(rs.x, 0.0, rs.z));
+                    vec4 lc = gbufferProjection * (gbufferModelView * vec4(worldPos + level * 76.0 + vec3(0.0, 1.0, 0.0), 1.0));
+                    vec2 c = clamp(lc.xy / max(lc.w, 1e-4) * 0.5 + 0.5, 0.0, 1.0);
+                    vec4 vc = lc.w > 0.0 ? reflectionValid(c, worldPos, rs) : vec4(0.0, 1.0, 1.0, 256.0);
+                    if (vc.x > valid.x)
+                    {
+                        ruv = c;
+                        valid = vc;
+                    }
                 }
                 fade *= mirror;
-                refl = mix(refl, texture2D(colortex4, ruv).rgb, fade);
+                terrainShown = fade * valid.y;
+                //Blur from the scene copy's mipmaps (built once per frame by deferred1): one read,
+                //like a sharp sample. Sharp where things touch the water, softer the farther the
+                //reflected thing is, as on real rippled water.
+#ifdef WATER_REFLECTION_BLUR
+                float blur = REFLECTION_BLUR * mix(0.4, 1.0, smoothstep(2.0, 40.0, valid.w));
+                vec3 scene = texture2D(colortex4, ruv, blur).rgb;
+#else
+                vec3 scene = texture2D(colortex4, ruv).rgb;
+#endif
+                //Still hidden: a guess from the ray's height. Low rays usually meet the far shore
+                //(a dim shore tone), high rays the sky; the blend follows the ray smoothly, so the
+                //blind spot shows neither a seam nor a patch.
+                vec3 hidden = mix(refl, mix(ambientSky * 0.35, refl, smoothstep(0.05, 0.3, rs.y)), valid.z);
+                refl = mix(refl, mix(hidden, scene, valid.x), fade);
             }
 #endif
             refl *= 1.0 - blindness;
 
             float F = waterFresnel(dot(-viewDir, n)) * WATER_REFLECTION * mix(0.3, 1.0, mirror);
-            float spec = pow(max(dot(r, lightDirW), 0.0), 300.0) * 8.0 * WATER_SPECULAR * sunVis * skyOpen * mirror;
-            col = mix(body, refl, F) + specLight * spec;
+            float spec = pow(max(dot(r, pxSpecDir), 0.0), 300.0) * 8.0 * WATER_SPECULAR * sunVis * skyOpen * mirror * (1.0 - terrainShown);
+            col = mix(body, refl, F) + pxSpecLight * spec;
         }
         else if (isEyeInWater == 1)
         {
@@ -245,8 +324,9 @@ void main()
                 float hitDepth = texture2D(depthtex1, ruv).r;
                 if (hitDepth < 1.0)
                 {
-                    float hitY = target.y * (linearDepth(hitDepth) / clip.w);
-                    fade *= 1.0 - smoothstep(-0.6, 0.2, hitY - worldPos.y);
+                    vec3 hit = target * (linearDepth(hitDepth) / clip.w);
+                    fade *= 1.0 - smoothstep(-0.6, 0.2, hit.y - worldPos.y);
+                    fade *= smoothstep(-0.5, 0.5, reflectionAlong(hit, worldPos, r, max(length(r.xz), 0.05)));
                 }
                 else fade = 0.0;
                 refl = mix(deep, underwaterFog(texture2D(colortex4, ruv).rgb, REACH, deep) * 0.8, fade);
@@ -271,19 +351,16 @@ void main()
 
     //Underwater: water absorption and scattering. Lava and powder snow: vanilla fog. Otherwise
     //eased fog plus distance haze.
-    if (isEyeInWater == 1)
-    {
-        //Underwater fog is added in the final pass.
-    }
-    else if (isEyeInWater > 1)
+    //(Underwater fog is added in the final pass.)
+    if (isEyeInWater > 1)
     {
         float fog = 1.0 - exp(-gl_FogFragCoord * gl_Fog.density);
         col = mix(col, toLinear(gl_Fog.color.rgb), fog);
     }
-    else
+    else if (isEyeInWater == 0)
     {
         float skyAtEye = float(eyeBrightnessSmooth.y) / 240.0;
-        col = applyAtmosphere(col, gl_FogFragCoord, far, skyAtEye, fogColor, hazeMul);
+        col = applyAtmosphere(col, gl_FogFragCoord, far, skyAtEye, fogColor, pxHazeMul);
     }
 
     gl_FragData[0] = vec4(col, albedo.a);
