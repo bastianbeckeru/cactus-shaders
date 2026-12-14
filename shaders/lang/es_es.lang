@@ -36,3 +36,7 @@ option.GRADE_WARMTH=Calidez de imagen
 option.GRADE_WARMTH.comment=Balance de blancos levemente cálido en toda la imagen. 0 es vanilla.
 option.VIGNETTE=Viñeta
 option.VIGNETTE.comment=Oscurece las esquinas de la pantalla. 0 es apagada.
+option.SUN_GLOW=Halo del sol
+option.SUN_GLOW.comment=Halo cálido en el cielo alrededor del sol, dorado al amanecer y al atardecer. 0 es vanilla.
+option.SUN_GLARE=Encandilamiento
+option.SUN_GLARE.comment=Mirar al sol encandila: el resto de la imagen se oscurece y un brillo suave lo rodea. 0 es apagado.

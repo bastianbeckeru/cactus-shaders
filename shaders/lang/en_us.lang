@@ -36,3 +36,7 @@ option.GRADE_WARMTH=Image Warmth
 option.GRADE_WARMTH.comment=Slight warm white balance over the whole image. 0 is vanilla.
 option.VIGNETTE=Vignette
 option.VIGNETTE.comment=Darkens the screen corners. 0 is off.
+option.SUN_GLOW=Sun Glow
+option.SUN_GLOW.comment=Warm halo in the sky around the sun, golden at sunrise and sunset. 0 is vanilla.
+option.SUN_GLARE=Sun Glare
+option.SUN_GLARE.comment=Looking at the sun dazzles: the rest of the image darkens and a soft glare spreads around it. 0 is off.

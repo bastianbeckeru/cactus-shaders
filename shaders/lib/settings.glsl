@@ -47,3 +47,8 @@ const bool shadowHardwareFiltering = true;
 #define GRADE_WARMTH 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Darkens the screen corners (0 = off).
 #define VIGNETTE 0.2 // [0.0 0.1 0.2 0.3 0.4]
+
+// Warm halo painted into the sky around the sun; the sun keeps its vanilla square shape (0 = vanilla).
+#define SUN_GLOW 0.6 // [0.0 0.2 0.4 0.6 0.8 1.0]
+// Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).
+#define SUN_GLARE 0.5 // [0.0 0.25 0.5 0.75 1.0]

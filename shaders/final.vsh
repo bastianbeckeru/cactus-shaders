@@ -1,7 +1,22 @@
 #version 120
 
+#include "/lib/settings.glsl"
+
+uniform sampler2D depthtex0;
+uniform mat4 gbufferProjection;
+uniform mat4 gbufferModelViewInverse;
+uniform vec3 sunPosition;
+uniform float rainStrength;
+uniform float blindness;
+uniform int isEyeInWater;
+uniform float aspectRatio;
+
 varying vec4 color;
 varying vec2 coord0;
+//Pixel: sun position on screen (0-1) and how strongly it dazzles (0 = not at all).
+varying vec2 sunUV;
+varying float glare;
+varying float sunHeight;
 
 void main()
 {
@@ -9,4 +24,34 @@ void main()
 
     color = gl_Color;
     coord0 = (gl_MultiTexCoord0).xy;
+
+    //Pixel: computed once per corner of the screen, not per pixel.
+    sunHeight = normalize(mat3(gbufferModelViewInverse) * sunPosition).y;
+    vec4 clip = gbufferProjection * vec4(sunPosition, 1.0);
+    sunUV = clip.xy / clip.w * 0.5 + 0.5;
+    glare = 0.0;
+
+    //In front of the camera, not underwater, and glare enabled.
+    if (SUN_GLARE > 0.0 && sunPosition.z < 0.0 && isEyeInWater == 0)
+    {
+        //Occlusion: the sun is visible where the depth buffer still shows sky (depth 1).
+        float visible = 0.0;
+        vec2 r = vec2(0.012 / aspectRatio, 0.012);
+        visible += step(0.9999, texture2D(depthtex0, sunUV).r);
+        visible += step(0.9999, texture2D(depthtex0, sunUV + vec2( r.x, 0.0)).r);
+        visible += step(0.9999, texture2D(depthtex0, sunUV + vec2(-r.x, 0.0)).r);
+        visible += step(0.9999, texture2D(depthtex0, sunUV + vec2(0.0,  r.y)).r);
+        visible += step(0.9999, texture2D(depthtex0, sunUV + vec2(0.0, -r.y)).r);
+        visible *= 0.2;
+        //Off-screen samples read garbage: ignore them.
+        bool onScreen = all(greaterThan(sunUV, vec2(0.0))) && all(lessThan(sunUV, vec2(1.0)));
+        visible *= onScreen ? 1.0 : 0.0;
+
+        //Strongest when the sun is near the center of the view.
+        vec2 d = (sunUV - 0.5) * vec2(aspectRatio, 1.0);
+        float centered = 1.0 - smoothstep(0.0, 0.9, length(d));
+
+        float day = smoothstep(0.0, 0.15, sunHeight);
+        glare = visible * centered * day * (1.0 - rainStrength) * (1.0 - blindness) * SUN_GLARE;
+    }
 }
