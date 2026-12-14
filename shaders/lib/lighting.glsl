@@ -83,7 +83,9 @@ void skyLight(vec3 n, vec3 sunDir, float rain, float foliage, out vec3 direct, o
 
 // Per pixel. Returns the linear light on a surface.
 // lmCoord: lightmap coordinate (x = block light, y = sky light). sunVis: 1 lit, 0 in shadow.
-vec3 surfaceLight(sampler2D lightmapTex, vec2 lmCoord, vec3 direct, vec3 ambient, float sunVis)
+// wet: 1 with the camera in water. Water dims vanilla sky light one level per block, which would
+// leave a lake bed in the dark; underwater the shadow map decides where the sun reaches instead.
+vec3 surfaceLight(sampler2D lightmapTex, vec2 lmCoord, vec3 direct, vec3 ambient, float sunVis, float wet)
 {
     float blockLevel = clamp((lmCoord.x - LM_MIN) * 16.0 / 15.0, 0.0, 1.0);
     float skyLevel   = clamp((lmCoord.y - LM_MIN) * 16.0 / 15.0, 0.0, 1.0);
@@ -95,8 +97,8 @@ vec3 surfaceLight(sampler2D lightmapTex, vec2 lmCoord, vec3 direct, vec3 ambient
 
     // Sky light falls off quickly under cover; direct light needs an almost open sky
     // (guards against light leaking into caves where the shadow map does not reach).
-    float skyAmount = skyLevel * skyLevel;
-    float directMask = smoothstep(0.5, 0.95, skyLevel);
+    float skyAmount = mix(skyLevel * skyLevel, sqrt(skyLevel), wet);
+    float directMask = mix(smoothstep(0.5, 0.95, skyLevel), smoothstep(0.03, 0.25, skyLevel), wet);
 
     return block + ambient * skyAmount + direct * sunVis * directMask;
 }

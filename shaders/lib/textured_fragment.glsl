@@ -73,8 +73,10 @@ void main()
 
     //1 in direct sun, 0 in shadow. Skipped at night, in rain and where no sky light reaches.
     float sunVis = 1.0;
+    //Camera in water: lighting trusts the shadow map more than the dimmed sky light (lighting.glsl).
+    float wet = (isEyeInWater == 1) ? 1.0 : 0.0;
 #ifdef SHADOWS
-    if (sunInfo.y > 0.001 && coord1.y > 0.3)
+    if (sunInfo.y > 0.001 && coord1.y > mix(0.3, 0.06, wet))
         sunVis = mix(1.0, shadowVisibility(shadowClip, sunInfo.x, foliage), sunInfo.y);
 #endif
 
@@ -91,10 +93,8 @@ void main()
     }
 #endif
 
-    vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis) * (1.0 - blindness);
+    vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis, wet) * (1.0 - blindness);
     vec3 col = toLinear(albedo.rgb) * light;
-    //Fog already covers the whole path to this pixel (water surface seen from below).
-    bool fogDone = false;
 
 #ifdef WATER_PROGRAM
     if (isWater > 0.5)
@@ -147,7 +147,7 @@ void main()
             float texL = dot(texture2D(texture, coord0).rgb, W) / max(dot(texture2D(texture, coord0, 4.0).rgb, W), 0.001);
             scatter *= mix(1.0, texL, WATER_TEXTURE);
         }
-        vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis) * (1.0 - blindness);
+        vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis, wet) * (1.0 - blindness);
         vec3 body = behind * T + scatter * light * (1.0 - T);
 
         col = body;
@@ -191,13 +191,12 @@ void main()
         }
         else if (isEyeInWater == 1)
         {
-            //From below: the scene above shows only through a cone around straight up (Snell's
+            //From below: the world above shows only through a cone around straight up (Snell's
             //window, ~49 degrees). Outside it the surface mirrors the water below: deep teal.
-            //What shows through was already fogged over its full distance, so no fog on top.
+            //The final pass adds the fog between the camera and the surface.
             float window = smoothstep(0.55, 0.75, abs(dot(viewDir, n)));
-            vec3 deep = underwaterColor(gl_Fog.color.rgb);
-            col = mix(underwaterFog(deep * 0.6, dist, deep), behind, window);
-            fogDone = true;
+            vec3 deep = underwaterColor(skyColor, float(eyeBrightnessSmooth.y) / 240.0);
+            col = mix(deep * 0.7, behind, window);
         }
         albedo.a = 1.0;
     }
@@ -210,8 +209,7 @@ void main()
     //eased fog plus distance haze.
     if (isEyeInWater == 1)
     {
-        if (!fogDone)
-            col = underwaterFog(col, gl_FogFragCoord, underwaterColor(gl_Fog.color.rgb));
+        //Underwater fog is added in the final pass.
     }
     else if (isEyeInWater > 1)
     {

@@ -14,7 +14,6 @@
 #include "/lib/color_space.glsl"
 #include "/lib/settings.glsl"
 #include "/lib/sky.glsl"
-#include "/lib/underwater.glsl"
 
 uniform vec3 pxSunDir;
 uniform mat4 gbufferModelViewInverse;
@@ -68,17 +67,10 @@ void main()
         col.rgb = mix(col.rgb, col.rgb * tint, sunset * 0.85);
     }
 
-    //Pixel: from inside water, clouds are too far to be seen.
-    if (isEyeInWater == 1)
-    {
-        gl_FragData[0] = vec4(underwaterFog(toLinear(col.rgb), gl_FogFragCoord, underwaterColor(gl_Fog.color.rgb)), col.a);
-        return;
-    }
-
     //Fog toward the same sunset-tinted horizon color as the terrain.
-    vec3 fogCol = (isEyeInWater > 0) ? gl_Fog.color.rgb :
+    vec3 fogCol = (isEyeInWater > 1) ? gl_Fog.color.rgb :
         sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir, rainStrength);
-    float fog = (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):
+    float fog = (isEyeInWater == 1) ? 0. : (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):
     clamp((gl_FogFragCoord-gl_Fog.start) * gl_Fog.scale, 0., 1.);
     col.rgb = mix(col.rgb, fogCol, fog);
 

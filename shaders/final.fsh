@@ -10,6 +10,7 @@
 #include "/lib/color_grade.glsl"
 #include "/lib/sun.glsl"
 #include "/lib/color_space.glsl"
+#include "/lib/underwater.glsl"
 
 /*
 const int colortex0Format = R11F_G11F_B10F;
@@ -27,6 +28,12 @@ varying float sunHeight;
 
 uniform float aspectRatio;
 uniform float rainStrength;
+//Underwater fog: depth of the first surface on screen, sky color and sky light at the camera.
+uniform sampler2D depthtex0;
+uniform mat4 gbufferProjection;
+uniform int isEyeInWater;
+uniform vec3 skyColor;
+uniform ivec2 eyeBrightnessSmooth;
 
 //Soft shoulder: linear below 0.75, then compresses smoothly toward 1. Keeps vanilla-range colors
 //(sky, clouds) almost untouched while letting sunlit surfaces go brighter without clipping.
@@ -41,6 +48,19 @@ void main()
 {
     //Linear HDR color from the gbuffers programs.
     vec3 col = color.rgb * texture2D(texture, coord0).rgb;
+
+    //From inside water: fog by the distance to the first surface on screen. Through the water
+    //surface that is the distance to the surface, so the world above stays visible.
+    if (isEyeInWater == 1)
+    {
+        float d = texture2D(depthtex0, coord0).r;
+        //View-axis depth, then distance along the pixel's ray. The sky counts as very far.
+        float z = gbufferProjection[3][2] / (gbufferProjection[2][2] + 2.0 * d - 1.0);
+        vec2 ndc = coord0 * 2.0 - 1.0;
+        vec2 ray = ndc / vec2(gbufferProjection[0][0], gbufferProjection[1][1]);
+        float dist = (d >= 1.0) ? 1000.0 : z * sqrt(1.0 + dot(ray, ray));
+        col = underwaterFog(col, dist, underwaterColor(skyColor, float(eyeBrightnessSmooth.y) / 240.0));
+    }
 
     //Dazzle. The eye adjusts to the sun: everything darkens and a soft glare spreads around it.
     if (glare > 0.0)
