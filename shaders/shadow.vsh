@@ -8,6 +8,8 @@ attribute float mc_Entity;
 
 varying vec4 color;
 varying vec2 coord0;
+// 1 for leaves: they cast a solid shadow instead of a dotted one.
+varying float solid;
 
 void main()
 {
@@ -17,6 +19,7 @@ void main()
     // Water does not cast shadows: push it outside the clip volume.
     if (mc_Entity == 2.0) gl_Position = vec4(10.0, 10.0, 10.0, 1.0);
 
+    solid = (mc_Entity == 3.0) ? 1.0 : 0.0;
     color = gl_Color;
     coord0 = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
 }

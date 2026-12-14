@@ -21,6 +21,9 @@
 #define SHADOW_DARKNESS 0.3 // [0.15 0.2 0.25 0.3 0.35 0.4 0.5]
 // Mobs, players and dropped items cast shadows.
 #define SHADOW_ENTITIES
+// Iris only lists an option in its menu (and passes it to shaders.properties) if a shader references it.
+#ifdef SHADOW_ENTITIES
+#endif
 
 // Shadow map size in texels and how far shadows reach, in blocks. Read by Iris.
 const int shadowMapResolution = 2048; // [1024 1536 2048 3072]
