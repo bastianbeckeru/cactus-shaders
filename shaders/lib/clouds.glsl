@@ -10,6 +10,8 @@
 
 uniform sampler2D cloudtex;
 uniform float cloudHeight;
+//Clouds only in dimensions with a sky (the Overworld); never in the Nether or the End.
+uniform bool hasSkylight;
 
 // Sunset tints (relative, brightness kept): peach where the low sun reaches, dusty blue in shade.
 const vec3 CLOUD_SUNSET_LIT   = vec3(1.15, 0.88, 0.70);
@@ -40,7 +42,7 @@ bool cloudHit(vec3 dir, vec3 camPos, out vec2 hit, out float t)
     float dy = cloudHeight - camPos.y;
     t = dy / dir.y;
     hit = camPos.xz + dir.xz * t;
-    return dir.y * dy > 0.0 && t < 800.0;
+    return hasSkylight && dir.y * dy > 0.0 && t < 800.0;
 }
 
 // Opacity. The coverage threshold sets how much of the sky is cloud: 0.5 is the vanilla outline,

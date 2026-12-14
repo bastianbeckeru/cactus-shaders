@@ -252,6 +252,12 @@ void main()
     }
 #endif
 
+    //Enchantment glint. Since Minecraft 26.3, Iris draws it inside the pack's own shader, only
+    //where the pack asks for it (mc_hasGlint and mc_sampleGlint are provided by Iris).
+#ifdef IRIS_INLINE_GLINT
+    if (mc_hasGlint()) col += toLinear(mc_sampleGlint());
+#endif
+
     //Hurt and creeper flashes.
     col = mix(col, toLinear(entityColor.rgb), entityColor.a);
 
