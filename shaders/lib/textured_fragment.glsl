@@ -21,14 +21,12 @@ uniform float viewHeight;
 uniform sampler2D colortex4;
 uniform sampler2D depthtex1;
 uniform mat4 gbufferModelView;
-uniform mat4 gbufferModelViewInverse;
 uniform mat4 gbufferProjection;
-uniform mat4 gbufferProjectionInverse;
 
-vec3 screenToView(vec2 uv, float depth)
+//Distance along the view axis for a depth buffer value (no matrix inverse needed).
+float linearDepth(float depth)
 {
-    vec4 p = gbufferProjectionInverse * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
-    return p.xyz / p.w;
+    return gbufferProjection[3][2] / (gbufferProjection[2][2] + 2.0 * depth - 1.0);
 }
 varying float isWater;
 varying vec3 worldPos;
@@ -107,18 +105,27 @@ void main()
         }
         vec3 behind = texture2D(colortex4, uvR).rgb;
 
-        //Absorption by the depth of water between the surface and what is behind it.
+        //Absorption by the depth of water between the surface and what is behind it. Both points
+        //lie on (nearly) the same view ray, so the view-axis depth difference scales to distance.
         float thickness = 0.0;
         if (above)
+        {
+            float zWater = linearDepth(gl_FragCoord.z);
             thickness = (bottomDepth >= 1.0) ? 256.0 :
-                max(length(screenToView(uvR, bottomDepth)) - length(screenToView(uv, gl_FragCoord.z)), 0.0);
+                max(linearDepth(bottomDepth) - zWater, 0.0) * dist / max(zWater, 0.001);
+        }
         vec3 T = exp(-thickness * WATER_DENSITY * WATER_ABSORB);
 
         //Light scattered by the water itself: dark teal, optionally tinted by the biome water
         //color and the vanilla texture, lit like any surface.
         vec3 biome = color.rgb / max(dot(color.rgb, W), 0.001);
-        float texL = dot(texture2D(texture, coord0).rgb, W) / max(dot(texture2D(texture, coord0, 4.0).rgb, W), 0.001);
-        vec3 scatter = WATER_SCATTER * mix(vec3(1.0), biome, WATER_TINT) * mix(1.0, texL, WATER_TEXTURE);
+        vec3 scatter = WATER_SCATTER * mix(vec3(1.0), biome, WATER_TINT);
+        //Constant condition: the compiler drops both texture reads when the option is 0.
+        if (WATER_TEXTURE > 0.0)
+        {
+            float texL = dot(texture2D(texture, coord0).rgb, W) / max(dot(texture2D(texture, coord0, 4.0).rgb, W), 0.001);
+            scatter *= mix(1.0, texL, WATER_TEXTURE);
+        }
         vec3 light = surfaceLight(lightmap, coord1, directLight, ambientLight, sunVis) * (1.0 - blindness);
         vec3 body = behind * T + scatter * light * (1.0 - T);
 
@@ -136,19 +143,23 @@ void main()
             //Shore reflection: project a point far along the reflected ray onto the screen and read
             //the scene copy there. Skipped off screen and where it would show the bottom of the
             //water instead of something above it.
-            vec4 clip = gbufferProjection * (gbufferModelView * vec4(worldPos + r * 76.0, 1.0));
+            vec3 target = worldPos + r * 76.0;
+            vec4 clip = gbufferProjection * (gbufferModelView * vec4(target, 1.0));
             if (clip.w > 0.0)
             {
                 vec2 ruv = clip.xy / clip.w * 0.5 + 0.5;
                 vec2 edge = min(ruv, 1.0 - ruv);
                 float fade = clamp(min(edge.x, edge.y) * 12.0, 0.0, 1.0);
-                float hitDepth = texture2D(depthtex1, clamp(ruv, 0.0, 1.0)).r;
+                ruv = clamp(ruv, 0.0, 1.0);
+                float hitDepth = texture2D(depthtex1, ruv).r;
                 if (hitDepth < 1.0)
                 {
-                    vec3 hitWorld = (gbufferModelViewInverse * vec4(screenToView(ruv, hitDepth), 1.0)).xyz;
-                    fade *= smoothstep(-0.6, 0.2, hitWorld.y - worldPos.y);
+                    //What the screen shows there lies on the camera ray toward target, at the
+                    //ratio of view depths (the camera is the origin of worldPos).
+                    float hitY = target.y * (linearDepth(hitDepth) / clip.w);
+                    fade *= smoothstep(-0.6, 0.2, hitY - worldPos.y);
                 }
-                refl = mix(refl, texture2D(colortex4, clamp(ruv, 0.0, 1.0)).rgb, fade);
+                refl = mix(refl, texture2D(colortex4, ruv).rgb, fade);
             }
 #endif
             refl *= 1.0 - blindness;
