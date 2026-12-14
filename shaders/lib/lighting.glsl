@@ -3,6 +3,7 @@
 // work is two lightmap reads and a few multiplies.
 
 #include "/lib/color_space.glsl"
+#include "/lib/time_of_day.glsl"
 
 // Lightmap coordinate of light level 0 (texel center of a 16x16 lightmap).
 const float LM_MIN = 0.5 / 16.0;
@@ -43,7 +44,8 @@ void skyLight(vec3 n, vec3 sunDir, float rain, float foliage, out vec3 direct, o
 {
     float day = smoothstep(-0.05, 0.15, sunDir.y);
     float night = 1.0 - day;
-    float golden = 1.0 - smoothstep(0.05, 0.45, sunDir.y);
+    float sunset = sunsetAmount(sunDir, rain);
+    float golden = max(1.0 - smoothstep(0.05, 0.45, sunDir.y), sunset);
     float clear = 1.0 - rain;
 
     // Sun: warm, gold near the horizon. Color is normalized to keep its brightness, and it only
@@ -51,6 +53,8 @@ void skyLight(vec3 n, vec3 sunDir, float rain, float foliage, out vec3 direct, o
     vec3 sunCol = mix(vec3(1.0), mix(SUN_NOON, SUN_GOLDEN, golden), SUN_WARMTH);
     sunCol /= luma(sunCol);
     float sunStrength = SUN_INTENSITY * day * mix(0.12, 1.0, clear) * mix(0.75, 1.0, smoothstep(0.0, 0.2, sunDir.y));
+    // At sunset the sun weakens and turns gold, so the light reads as late afternoon.
+    sunStrength *= mix(1.0, 0.65, sunset);
 
     float nDotSun = dot(n, sunDir);
     float sunLambert = softLambert(nDotSun);
@@ -68,6 +72,8 @@ void skyLight(vec3 n, vec3 sunDir, float rain, float foliage, out vec3 direct, o
     // Sky: near-neutral by day, gray under rain, dark blue at night. Faces looking up see a bit
     // more of it; leaves are lit from all around.
     vec3 skyDay = mix(SKY_DAY, SKY_RAIN, rain) * AMBIENT_LIGHT;
+    // The sunset sky fills shadows with a dimmer pinkish light.
+    skyDay = mix(skyDay, skyDay * vec3(1.0, 0.85, 0.85) * 0.8, sunset);
     vec3 skyNight = mix(vec3(luma(SKY_NIGHT)), SKY_NIGHT, MOON_COOL);
     float upness = mix(0.8 + 0.2 * n.y, 0.9, foliage);
     ambient = mix(skyNight, skyDay, day) * upness;

@@ -48,7 +48,9 @@ void main()
 
     //Pixel: clouds keep their vanilla shape; in the afternoon they pick up the sky's warm light.
     vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
-    col.rgb = mix(col.rgb, col.rgb * vec3(1.08, 0.86, 0.74), 0.6 * sunsetAmount(sunDir, rainStrength));
+    // Sunset: clouds turn pink-orange, keeping their brightness.
+    vec3 cloudTint = vec3(1.0, 0.80, 0.72) / dot(vec3(1.0, 0.80, 0.72), vec3(0.2126, 0.7152, 0.0722));
+    col.rgb = mix(col.rgb, col.rgb * cloudTint, 0.7 * sunsetAmount(sunDir, rainStrength));
 
     //Output the result.
     //Pixel: linear output; the final pass converts back to sRGB.
