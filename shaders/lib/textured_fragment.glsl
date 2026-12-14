@@ -137,9 +137,9 @@ void main()
 #ifdef HAND_LIGHT
     //Like a placed torch: one light level less per block of distance from the player, through the
     //same vanilla light curve and warm tint as block light. The condition is the same for the whole
-    //frame, so the extra lightmap read is only paid while holding a light.
+    //frame, so the extra lightmap read is only paid while holding a light, and only within its reach.
     float held = float(max(heldBlockLightValue, heldBlockLightValue2));
-    if (held > 0.0)
+    if (held * HAND_LIGHT_REACH > gl_FogFragCoord)
     {
         float level = clamp((held * HAND_LIGHT_REACH - gl_FogFragCoord) / 15.0, 0.0, 1.0);
         block = blockLight(lightmap, max(coord1.x, LM_MIN + level * 15.0 / 16.0));
@@ -185,7 +185,10 @@ void main()
             uvR = uv;
             bottomDepth = texture2D(depthtex1, uv).r;
         }
-        vec3 behind = texture2D(colortex4, uvR).rgb;
+        //Sharp reads of the scene copy carry a -8 bias, i.e. always its full-size level: it has
+        //mipmaps (for the soft reflection), and the GPU would otherwise pick a blurry level where
+        //the lookup jumps between neighboring pixels (refraction fallback, reflection edges).
+        vec3 behind = texture2D(colortex4, uvR, -8.0).rgb;
 
         //Absorption by the depth of water between the surface and what is behind it. Both points
         //lie on (nearly) the same view ray, so the view-axis depth difference scales to distance.
@@ -281,7 +284,7 @@ void main()
                 float blur = REFLECTION_BLUR * mix(0.4, 1.0, smoothstep(2.0, 40.0, valid.w));
                 vec3 scene = texture2D(colortex4, ruv, blur).rgb;
 #else
-                vec3 scene = texture2D(colortex4, ruv).rgb;
+                vec3 scene = texture2D(colortex4, ruv, -8.0).rgb;
 #endif
                 //Still hidden: a guess from the ray's height. Low rays usually meet the far shore
                 //(a dim shore tone), high rays the sky; the blend follows the ray smoothly, so the
@@ -329,7 +332,7 @@ void main()
                     fade *= smoothstep(-0.5, 0.5, reflectionAlong(hit, worldPos, r, max(length(r.xz), 0.05)));
                 }
                 else fade = 0.0;
-                refl = mix(deep, underwaterFog(texture2D(colortex4, ruv).rgb, REACH, deep) * 0.8, fade);
+                refl = mix(deep, underwaterFog(texture2D(colortex4, ruv, -8.0).rgb, REACH, deep) * 0.8, fade);
             }
 #endif
             //The world above, seen through the surface, is tinted and a little hazy.

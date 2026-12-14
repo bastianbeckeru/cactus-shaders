@@ -35,8 +35,8 @@ For development, symlink this folder into `~/.minecraft/shaderpacks/` instead.
 ## Credits
 
 - The sunset palette, the rain look and the underwater look were tuned against [MakeUp Ultra Fast](https://modrinth.com/shader/makeup-ultra-fast-shaders) by XavierFST, used as a visual reference (no code was copied).
-- Based on the [Iris Example Shaderpack](https://github.com/IrisShaders/Iris-Example-Shaderpack), itself based on XorDev's Default Shaderpack (free to use; credit appreciated). `shaders/lib/iris_required.glsl` was made by Balint for Iris and keeps its notice.
+- Based on the [Iris Example Shaderpack](https://github.com/IrisShaders/Iris-Example-Shaderpack), itself based on XorDev's Default Shaderpack (free to use; credit appreciated).
 
 ## License
 
-MIT, except for the third-party parts listed in [LICENSE](LICENSE).
+MIT. Third-party credits are listed in [LICENSE](LICENSE).

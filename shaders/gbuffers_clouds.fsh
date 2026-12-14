@@ -62,7 +62,7 @@ void main()
 
     //Fog toward the same sunset-tinted horizon color as the terrain.
     vec3 fogCol = (isEyeInWater > 1) ? gl_Fog.color.rgb :
-        sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir);
+        rainySky(sunsetSky(hazySky(gl_Fog.color.rgb, 0.0), vec3(viewDir.x, 0.0, viewDir.z), sunDir), rainStrength);
     float fog = (isEyeInWater == 1) ? 0. : (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):
     clamp((gl_FogFragCoord-gl_Fog.start) * gl_Fog.scale, 0., 1.);
     col.rgb = mix(col.rgb, fogCol, fog);

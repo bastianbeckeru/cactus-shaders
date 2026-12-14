@@ -13,19 +13,15 @@
 
 #include "/lib/color_space.glsl"
 #include "/lib/settings.glsl"
-#include "/lib/sun.glsl"
 
 uniform int renderStage;
 uniform vec3 pxSunDir;
-uniform float rainStrength;
 
 //Diffuse (color) texture.
 uniform sampler2D texture;
 
 //0-1 amount of blindness.
 uniform float blindness;
-//0 = default, 1 = water, 2 = lava.
-uniform int isEyeInWater;
 
 //Vertex color.
 varying vec4 color;

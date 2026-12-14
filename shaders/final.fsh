@@ -1,11 +1,5 @@
 #version 120
 
-#if defined IRIS_FEATURE_ENTITY_TRANSLUCENT && !defined IS_IRIS
-#define OLD
-#include "/lib/iris_required.glsl"
-#elif !defined IS_IRIS
-#include "/lib/iris_required.glsl"
-#else
 #include "/lib/settings.glsl"
 #include "/lib/color_grade.glsl"
 #include "/lib/sun.glsl"
@@ -21,14 +15,11 @@ const int colortex0Format = R11F_G11F_B10F;
 
 uniform sampler2D texture;
 
-varying vec4 color;
 varying vec2 coord0;
 varying vec2 sunUV;
 varying float glare;
-varying float sunHeight;
 
 uniform float aspectRatio;
-uniform float rainStrength;
 //Underwater fog: depth of the first surface on screen, sky color and sky light at the camera.
 uniform sampler2D depthtex0;
 uniform int isEyeInWater;
@@ -47,7 +38,7 @@ vec3 tonemap(vec3 x)
 void main()
 {
     //Linear HDR color from the gbuffers programs.
-    vec3 col = color.rgb * texture2D(texture, coord0).rgb;
+    vec3 col = texture2D(texture, coord0).rgb;
 
     //From inside water: fog by the distance to the first surface on screen. Through the water
     //surface that is the distance to the surface, so the world above stays visible.
@@ -69,7 +60,7 @@ void main()
         float r2 = dot(d, d);
         float bloom = 0.3 * exp(-r2 * 30.0) + 0.7 * exp(-r2 * 250.0);
         col *= 1.0 - 0.3 * glare;
-        col += toLinear(sunHaloColor(sunHeight, rainStrength)) * bloom * glare;
+        col += toLinear(pxHaloColor) * bloom * glare;
     }
 
     col = tonemap(col * EXPOSURE);
@@ -84,4 +75,3 @@ void main()
 
     gl_FragData[0] = vec4(col, 1.0);
 }
-#endif

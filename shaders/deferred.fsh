@@ -6,9 +6,10 @@
 //  2. Clouds (lib/clouds.glsl) over the sky. Iris draws the sky before the terrain, so clouds
 //     computed in the sky pass would cost on every pixel above the horizon, even behind a hill or
 //     a roof. Here the depth is known: only pixels where the sky is actually visible pay.
-//  3. The void behind the Nether and the End: no sky is drawn there, so these pixels hold the
-//     clear color, vanilla's fog color in sRGB. Read as linear it showed as a bright gray-violet
-//     sky; it is converted here, so the void is vanilla's near-black.
+//  3. The sky of the Nether and the End: the scene is cleared to vanilla's fog color (sRGB), and
+//     there the sky is that clear color (in the End it was measured: a flat sRGB #181318 read as
+//     linear, a bright gray-violet). It is set to the fog color in linear here, vanilla's
+//     near-black void.
 //  4. Copies the result to colortex4: water reads it to show what is below the surface and to
 //     reflect the shore.
 

@@ -2,8 +2,6 @@
 // except on leaves, which cast a solid shadow like a full block.
 #version 120
 
-#include "/lib/settings.glsl"
-
 uniform sampler2D texture;
 
 varying vec4 color;

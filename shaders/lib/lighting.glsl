@@ -1,4 +1,4 @@
-// Cactus v2 lighting: direct sun (warm, directional, shadowed) + sky ambient (cool, fills shadows)
+// Cactus lighting: direct sun (warm, directional, shadowed) + sky ambient (cool, fills shadows)
 // + block light (warm), all in linear HDR. All of it is computed per vertex, like vanilla's
 // lightmap; per pixel only the sun is shadowed (and the held light added, when there is one).
 

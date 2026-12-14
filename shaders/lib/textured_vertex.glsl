@@ -135,7 +135,12 @@ void main()
 
     vec3 sc = (shadowProjection * (shadowModelView * vec4(pos, 1.0))).xyz;
     float texel = 2.0 * shadowDistance / float(shadowMapResolution);
+#if SHADOW_FILTER == 1
+    //One hardware-filtered sample: no softness, so no extra push.
+    float bias = texel * shadowDistortFactor(sc.xy) + 0.02;
+#else
     float bias = (1.0 + 0.5 * SHADOW_SOFTNESS) * texel * shadowDistortFactor(sc.xy) + 0.02;
+#endif
     //Leaves look up the shadow map from about 1.5 blocks toward the light, so the rest of their
     //own canopy does not shadow them; other trees and terrain still do.
     vec3 offset = normal * bias + lightDir * (1.5 * foliage);

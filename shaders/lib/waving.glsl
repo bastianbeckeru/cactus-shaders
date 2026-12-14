@@ -24,11 +24,13 @@ vec3 windOffset(vec3 p, float id)
     else if (id == 3.0) amount = 0.25;
     if (amount <= 0.0) return vec3(0.0);
 
+    //Every frequency makes a whole number of cycles per hour (multiples of 2pi/3600), so the hourly
+    //wrap of frameTimeCounter does not make the plants jump.
     float t = frameTimeCounter;
     //Slow gusts roll across the land; the sway itself is two waves so it never looks like a loop.
-    float gust = 0.55 + 0.45 * sin(t * 0.7 + (p.x + p.z) * 0.08);
-    float sx = sin(t * 2.1 + p.x * 0.35 + p.z * 0.25 + p.y * 0.3) + 0.35 * sin(t * 3.7 + p.x * 0.2 - p.z * 0.4);
-    float sz = 0.5 * sin(t * 1.7 + 1.3 + p.z * 0.3 + p.y * 0.2);
+    float gust = 0.55 + 0.45 * sin(t * 0.699877 + (p.x + p.z) * 0.08);
+    float sx = sin(t * 2.099631 + p.x * 0.35 + p.z * 0.25 + p.y * 0.3) + 0.35 * sin(t * 3.700107 + p.x * 0.2 - p.z * 0.4);
+    float sz = 0.5 * sin(t * 1.699951 + 1.3 + p.z * 0.3 + p.y * 0.2);
     //Leaves also bob up and down a little.
     float sy = (id == 3.0) ? 0.5 * sz : 0.0;
     //Stronger in rain and storms.

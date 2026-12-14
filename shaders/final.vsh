@@ -19,22 +19,18 @@ uniform float blindness;
 uniform int isEyeInWater;
 uniform float aspectRatio;
 
-varying vec4 color;
 varying vec2 coord0;
 //Cactus: sun position on screen (0-1) and how strongly it dazzles (0 = not at all).
 varying vec2 sunUV;
 varying float glare;
-varying float sunHeight;
 
 void main()
 {
     gl_Position = ftransform();
 
-    color = gl_Color;
     coord0 = (gl_MultiTexCoord0).xy;
 
     //Cactus: computed once per corner of the screen, not per pixel.
-    sunHeight = pxSunDir.y;
     vec4 clip = gbufferProjection * vec4(sunPosition, 1.0);
     sunUV = clip.xy / clip.w * 0.5 + 0.5;
     glare = 0.0;
@@ -63,7 +59,7 @@ void main()
         vec2 d = (sunUV - 0.5) * vec2(aspectRatio, 1.0);
         float centered = 1.0 - smoothstep(0.0, 0.9, length(d));
 
-        float day = smoothstep(0.0, 0.15, sunHeight);
+        float day = smoothstep(0.0, 0.15, pxSunDir.y);
         glare = visible * centered * day * (1.0 - rainStrength) * (1.0 - blindness) * SUN_GLARE;
     }
 }

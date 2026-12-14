@@ -26,6 +26,3 @@ Third-party code
 
 - Cactus started from the Iris Example Shaderpack, itself based on XorDev's
   Default Shaderpack. XorDev's code is free to use, with credit appreciated.
-- shaders/lib/iris_required.glsl was made by Balint for Iris. It is free to
-  include in any pack as long as the notice at the top of the file is kept
-  intact; it is not covered by the MIT license above.

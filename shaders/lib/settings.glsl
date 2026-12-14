@@ -4,7 +4,7 @@
 #define CACTUS_VERSION 0 // [0]
 // Iris reads the "// [ ... ]" lists as the values shown in the shader options screen.
 
-// ---- Light (v2: sun + sky + block light, computed in linear HDR) ----
+// ---- Light (sun + sky + block light, computed in linear HDR) ----
 
 // Strength of direct sunlight.
 #define SUN_INTENSITY 1.0 // [0.6 0.8 0.9 1.0 1.1 1.2 1.4]
@@ -60,7 +60,7 @@ const bool shadowHardwareFiltering = true;
 #define HAZE_STRENGTH 0.35 // [0.0 0.15 0.25 0.35 0.5 0.65]
 // Vanilla fog edge eased with a smooth curve instead of a straight ramp.
 #define SMOOTH_FOG
-// Sunset strength: sky gradient, golden sunlight and pink clouds as the sun goes down (0 = vanilla).
+// Sunset strength: sky gradient, golden sunlight and peach clouds as the sun goes down (0 = vanilla).
 #define SKY_SUNSET 1.0 // [0.0 0.25 0.5 0.75 1.0]
 // Sunrise strength relative to the sunset (1 = as strong as the sunset).
 #define SUNRISE_STRENGTH 0.75 // [0.0 0.25 0.5 0.75 1.0]

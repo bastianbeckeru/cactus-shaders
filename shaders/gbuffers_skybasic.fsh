@@ -38,7 +38,7 @@ void main()
         float c2 = c * c;
         float sunset = pxSunsetAmt;
         float halo = sunHalo(c) * (1.0 + sunset) + sunset * 0.3 * c2 * c2 * c2;
-        col.rgb += sunHaloColor(sunDir.y, rainStrength) * halo * SUN_GLOW;
+        col.rgb += pxHaloColor * halo * SUN_GLOW;
         //Clouds are added over the visible sky in the deferred pass.
     }
 
