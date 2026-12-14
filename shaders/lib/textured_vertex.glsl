@@ -9,8 +9,11 @@
 #include "/lib/shadow_space.glsl"
 #endif
 
-#ifdef WATER_PROGRAM
+
+#if defined WATER_PROGRAM || defined WAVING_PLANTS
 uniform vec3 cameraPosition;
+#endif
+#ifdef WATER_PROGRAM
 //1 for water (block id 2); glass, ice and other translucents use the normal path.
 varying float isWater;
 //Camera-relative world position, and world normal.
@@ -18,13 +21,20 @@ varying vec3 worldPos;
 varying vec3 worldNormal;
 #endif
 
-//Block ID from block.properties: 1 = flat plants, 2 = water, 3 = leaves.
+//Block ID from block.properties: 1 = flat plants, 2 = water, 3 = leaves, 4 = light sources,
+//5-7 = plants that sway (lib/waving.glsl); they light like flat plants.
 attribute float mc_Entity;
 
 uniform mat4 gbufferModelViewInverse;
+#ifdef WAVING_PLANTS
+uniform mat4 gbufferModelView;
+#endif
 //World sun direction, per frame (shaders.properties), and 0-1 rain amount.
 uniform vec3 pxSunDir;
 uniform float rainStrength;
+#ifdef WAVING_PLANTS
+#include "/lib/waving.glsl"
+#endif
 //Darkness effect (Warden, sculk shrieker): 0-1, pulsing. Vanilla's lightmap already dims block
 //light with it; the sun and sky light are Cactus's own, so they are dimmed here.
 uniform float darknessLightFactor;
@@ -67,13 +77,19 @@ void main()
     //World space position, relative to the camera.
     vec4 viewPos = gl_ModelViewMatrix * gl_Vertex;
     vec3 pos = mat3(gbufferModelViewInverse) * viewPos.xyz + gbufferModelViewInverse[3].xyz;
+#ifdef WAVING_PLANTS
+    vec3 wind = windOffset(pos + cameraPosition, mc_Entity);
+    pos += wind;
+    viewPos.xyz += mat3(gbufferModelView) * wind;
+#endif
 
     gl_Position = gl_ProjectionMatrix * viewPos;
     gl_FogFragCoord = length(pos);
 
     //World normal. Flat plants (grass, flowers) use "up" so they light like the ground they stand on.
     vec3 normal = gl_NormalMatrix * gl_Normal;
-    normal = (mc_Entity==1.) ? vec3(0,1,0) : normalize((gbufferModelViewInverse * vec4(normal,0)).xyz);
+    bool flatLit = mc_Entity == 1.0 || (mc_Entity > 4.5 && mc_Entity < 7.5);
+    normal = flatLit ? vec3(0,1,0) : normalize((gbufferModelViewInverse * vec4(normal,0)).xyz);
 
     //Vertex color carries biome tint and vanilla ambient occlusion. Vanilla's fixed per-face
     //shading is gone: faces are now lit by the actual sun direction.

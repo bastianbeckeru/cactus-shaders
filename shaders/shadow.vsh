@@ -3,6 +3,13 @@
 
 #include "/lib/settings.glsl"
 #include "/lib/shadow_space.glsl"
+#ifdef WAVING_PLANTS
+uniform float rainStrength;
+#include "/lib/waving.glsl"
+uniform mat4 shadowModelView;
+uniform mat4 shadowModelViewInverse;
+uniform vec3 cameraPosition;
+#endif
 
 attribute float mc_Entity;
 //False in the Nether and the End: no sun, so nothing is drawn into the shadow map there.
@@ -15,7 +22,15 @@ varying float solid;
 
 void main()
 {
+#ifdef WAVING_PLANTS
+    //Same sway as in the gbuffers, so the shadows follow the plants.
+    vec4 viewPos = gl_ModelViewMatrix * gl_Vertex;
+    vec3 world = mat3(shadowModelViewInverse) * viewPos.xyz + shadowModelViewInverse[3].xyz + cameraPosition;
+    viewPos.xyz += mat3(shadowModelView) * windOffset(world, mc_Entity);
+    gl_Position = gl_ProjectionMatrix * viewPos;
+#else
     gl_Position = ftransform();
+#endif
     gl_Position.xyz = distortShadow(gl_Position.xyz);
 
     // Nothing casts shadows without a sky (Nether, End): push it outside the clip volume, so the

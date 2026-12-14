@@ -108,3 +108,7 @@ option.REFLECTION_BLUR=Reflection Blur
 option.REFLECTION_BLUR.comment=How soft the shore reflection looks. Sharper where things meet the water, softer farther away.
 option.WATER_REFLECTION_BLUR=Soft Reflection
 option.WATER_REFLECTION_BLUR.comment=Blurs the shore reflection a little (a small fixed cost per frame). Off: sharp.
+option.WAVING_PLANTS=Waving Plants
+option.WAVING_PLANTS.comment=Grass, flowers, crops and leaves sway in the wind, more in rain. Very cheap: only moves vertices.
+option.WAVING_STRENGTH=Wind Strength
+option.WAVING_STRENGTH.comment=How far plants and leaves sway.

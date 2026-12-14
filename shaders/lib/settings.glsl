@@ -80,6 +80,13 @@ const bool shadowHardwareFiltering = true;
 // Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).
 #define SUN_GLARE 0.35 // [0.0 0.2 0.35 0.5 0.75 1.0]
 
+// ---- Wind ----
+
+// Grass, flowers, crops and leaves sway in the wind (more in rain). Vertex-only, very cheap.
+#define WAVING_PLANTS
+// How far plants sway.
+#define WAVING_STRENGTH 1.0 // [0.5 0.75 1.0 1.25 1.5 2.0]
+
 // ---- Water ----
 
 // Sky and shore reflection on water, stronger at grazing angles (0 = no reflection).

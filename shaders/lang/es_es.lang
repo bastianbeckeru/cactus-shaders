@@ -108,3 +108,7 @@ option.REFLECTION_BLUR=Difuminado del reflejo
 option.REFLECTION_BLUR.comment=Qué tan suave se ve el reflejo de la orilla. Más nítido donde las cosas tocan el agua, más suave a lo lejos.
 option.WATER_REFLECTION_BLUR=Reflejo suave
 option.WATER_REFLECTION_BLUR.comment=Difumina un poco el reflejo de la orilla (un costo fijo pequeño por frame). Apagado: nítido.
+option.WAVING_PLANTS=Plantas con viento
+option.WAVING_PLANTS.comment=La hierba, las flores, los cultivos y las hojas se mecen con el viento, más con lluvia. Muy barato: solo mueve vértices.
+option.WAVING_STRENGTH=Fuerza del viento
+option.WAVING_STRENGTH.comment=Cuánto se mecen las plantas y las hojas.
