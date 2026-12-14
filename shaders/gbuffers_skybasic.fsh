@@ -41,6 +41,11 @@ void main()
         //Clouds are added over the visible sky in the deferred pass.
     }
 
+    //Sunset fan: vanilla fades it to alpha 0 at the rim, a fade meant for blending in sRGB. Blended
+    //in linear light over the dark evening sky, the orange stays strong almost to the rim and ends
+    //in a hard line across the sky. Squaring the alpha restores vanilla's soft fade.
+    if (renderStage == MC_RENDER_STAGE_SUNSET) col.a *= col.a;
+
     //Linear output; the final pass converts back to sRGB.
     gl_FragData[0] = vec4(toLinear(col.rgb * (1.-blindness)), col.a);
 }

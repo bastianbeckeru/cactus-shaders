@@ -16,6 +16,8 @@ uniform bool hasSkylight;
 // Sunset tints (relative, brightness kept): peach where the low sun reaches, dusty blue in shade.
 const vec3 CLOUD_SUNSET_LIT   = vec3(1.15, 0.88, 0.70);
 const vec3 CLOUD_SUNSET_SHADE = vec3(0.80, 0.86, 1.05);
+// Clouds right around the low sun glow orange, like the sky behind them.
+const vec3 CLOUD_SUNSET_GLOW  = vec3(1.25, 0.75, 0.45);
 
 // 0-1 cloud coverage at absolute world xz, smoothly interpolated between the 12-block cells.
 // time: seconds (frameTimeCounter). The drift of 3072 blocks (one texture repeat) per hour makes
@@ -94,11 +96,14 @@ vec4 cloudLayer(vec3 dir, vec3 camPos, float time, vec3 sunDir, float rain, floa
     if (sunset > 0.0)
     {
         const vec3 W = vec3(0.2126, 0.7152, 0.0722);
-        float lit = clamp(0.75 - 0.6 * sunDir.y * sign(dir.y), 0.0, 1.0) * mix(1.0, 0.6, occ);
-        vec3 tint = mix(CLOUD_SUNSET_SHADE / dot(CLOUD_SUNSET_SHADE, W), CLOUD_SUNSET_LIT / dot(CLOUD_SUNSET_LIT, W), lit);
         float c = max(dot(dir, sunDir), 0.0);
         float c2 = c * c;
         float c4 = c2 * c2;
+        //Within about 45 degrees of the sun, clouds are lit through even where they are thick.
+        float lit = clamp(0.75 - 0.6 * sunDir.y * sign(dir.y), 0.0, 1.0) * mix(1.0, 0.6, occ);
+        lit = max(lit, c4);
+        vec3 tint = mix(CLOUD_SUNSET_SHADE / dot(CLOUD_SUNSET_SHADE, W), CLOUD_SUNSET_LIT / dot(CLOUD_SUNSET_LIT, W), lit);
+        tint = mix(tint, CLOUD_SUNSET_GLOW / dot(CLOUD_SUNSET_GLOW, W), c4 * 0.7);
         tint *= 1.0 + 0.6 * c4 * c4;
         col = mix(col, col * tint, sunset * 0.85);
     }
