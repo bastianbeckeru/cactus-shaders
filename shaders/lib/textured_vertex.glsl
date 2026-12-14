@@ -31,6 +31,9 @@ uniform mat4 gbufferModelViewInverse;
 //World sun direction, per frame (shaders.properties).
 uniform vec3 pxSunDir;
 uniform float rainStrength;
+//Darkness effect (Warden, sculk shrieker): 0-1, pulsing. Vanilla's lightmap already dims block
+//light with it; the sun and sky light are Pixel's own, so they are dimmed here.
+uniform float darknessLightFactor;
 #ifdef SHADOWS
 //Shadow space matrices and light direction (sun by day, moon by night), view space.
 uniform mat4 shadowModelView;
@@ -81,6 +84,8 @@ void main()
     foliage = (mc_Entity == 3.0) ? 1.0 : 0.0;
     emissive = (mc_Entity == 4.0) ? 1.0 : 0.0;
     skyLight(normal, sunDir, rainStrength, foliage, directLight, ambientLight);
+    directLight *= 1.0 - darknessLightFactor;
+    ambientLight *= 1.0 - darknessLightFactor;
 
 #ifdef WATER_PROGRAM
     isWater = (mc_Entity == 2.0) ? 1.0 : 0.0;
