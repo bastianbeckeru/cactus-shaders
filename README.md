@@ -2,6 +2,12 @@
 
 A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (textures, the square sun and moon, the vanilla cloud layout) and only makes the game feel warmer and nicer. Like a cactus, it needs very little to thrive: it is built to hold 60 fps on integrated GPUs.
 
+![Sunset over a river](docs/sunset.jpg)
+
+| Shore | Underwater | Night |
+|---|---|---|
+| ![Clear water at the shore](docs/shore.jpg) | ![Looking up from underwater](docs/underwater.jpg) | ![Moonlight on the water](docs/night.jpg) |
+
 ## Requirements
 
 - Minecraft Java with [Iris](https://irisshaders.dev) 1.12 or newer (Sodium comes with it).
