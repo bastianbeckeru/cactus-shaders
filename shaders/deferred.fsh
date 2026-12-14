@@ -4,7 +4,7 @@
 // to reflect the shore. One texture read per pixel.
 
 /*
-const int colortex4Format = RGBA16F;
+const int colortex4Format = R11F_G11F_B10F;
 */
 
 uniform sampler2D colortex0;

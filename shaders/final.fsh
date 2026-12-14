@@ -12,8 +12,10 @@
 #include "/lib/color_space.glsl"
 
 /*
-const int colortex0Format = RGBA16F;
+const int colortex0Format = R11F_G11F_B10F;
 */
+//Scene color is HDR in a 4-byte float format (half the memory traffic of RGBA16F, which matters a
+//lot on integrated GPUs). Alpha is not stored: blending only uses the source alpha.
 
 uniform sampler2D texture;
 
@@ -55,6 +57,12 @@ void main()
 
     //Color grade in sRGB, before the GUI is drawn.
     col = colorGrade(col, coord0);
+
+    //Dither by +-half an 8-bit step (interleaved gradient noise): hides banding in sky gradients
+    //from the 8-bit display and the compact scene format.
+    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    col += (noise - 0.5) / 255.0;
+
     gl_FragData[0] = vec4(col, 1.0);
 }
 #endif
