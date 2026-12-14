@@ -18,18 +18,20 @@ const vec3 WATER_SCATTER = vec3(0.012, 0.045, 0.055);
 vec3 waterNormal(vec2 p, float t, float strength)
 {
     float s = t * 0.025;
-    vec2 g = (texture2D(noisetex, p * 0.05    + vec2(s, s)).rg - 0.5)
-           + (texture2D(noisetex, p * 0.03125 - vec2(s, s)).rg - 0.5)
-           + (texture2D(noisetex, p * 0.125   + vec2(s, -s)).rg - 0.5) * 0.66;
+    //Small, crisp ripples (features of 1-4 blocks) rather than wide swells.
+    vec2 g = (texture2D(noisetex, p * 0.07 + vec2(s, s)).rg - 0.5) * 0.7
+           + (texture2D(noisetex, p * 0.13 - vec2(s, s)).rg - 0.5)
+           + (texture2D(noisetex, p * 0.29 + vec2(s, -s)).rg - 0.5) * 0.5;
     return normalize(vec3(-g.x * strength, 1.0, -g.y * strength));
 }
 
-// Reflectance: a softer curve than Schlick's fifth power, so the reflection reads at the usual
-// viewing angles (about 30% at 20 degrees above the surface).
+// Reflectance, between a cubic and Schlick's fifth power: near water stays dark and clear and the
+// reflection takes over toward the horizon (about 19% at 20 degrees above the surface).
 float waterFresnel(float cosTheta)
 {
     float x = 1.0 - clamp(cosTheta, 0.0, 1.0);
-    return 0.02 + 0.98 * x * x * x;
+    float x2 = x * x;
+    return 0.02 + 0.98 * x2 * x2;
 }
 
 // Sky color seen along r (world direction), linear. zenith, horizon: vanilla sky and fog colors
@@ -40,5 +42,6 @@ vec3 waterSkyReflection(vec3 r, vec3 zenith, vec3 horizon, vec3 sunDir, float ra
     float y = pow(clamp(r.y, 0.0001, 1.0), 0.333);
     vec3 c = mix(horizon, zenith, smoothstep(0.0, 1.0, y));
     c = sunsetSky(c, r, sunDir, rain);
-    return toLinear(c);
+    //A touch darker than the sky itself, so the surface does not look milky.
+    return toLinear(c) * 0.85;
 }

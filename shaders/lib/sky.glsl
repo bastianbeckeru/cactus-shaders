@@ -6,7 +6,7 @@
 // Sunset palette (sRGB), after MakeUp: a long gradient from a pale peach-cream horizon through a
 // dusty mauve to a deep, muted blue overhead, plus an orange glow low on the sun's side.
 const vec3 SUNSET_HORIZON = vec3(1.00, 0.78, 0.58);
-const vec3 SUNSET_MID     = vec3(0.58, 0.50, 0.58);
+const vec3 SUNSET_MID     = vec3(0.64, 0.56, 0.52);
 const vec3 SUNSET_ZENITH  = vec3(0.16, 0.25, 0.38);
 const vec3 SUNSET_SUNSIDE = vec3(1.00, 0.62, 0.35);
 

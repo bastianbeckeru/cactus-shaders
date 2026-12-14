@@ -8,8 +8,8 @@
 #define PIXEL_UNDERWATER
 
 // Scattered light at full daylight near the surface: grayish blue-teal (linear; about sRGB
-// 0.22, 0.32, 0.36), as in MakeUp.
-const vec3 UNDERWATER_COLOR = vec3(0.040, 0.085, 0.105);
+// 0.20, 0.29, 0.32), as in MakeUp.
+const vec3 UNDERWATER_COLOR = vec3(0.032, 0.068, 0.084);
 // Absorption per block, relative to WATER_DENSITY: red goes first, blue last. At the default
 // density, half the color is gone at about 25 blocks.
 const vec3 UNDERWATER_ABSORB = vec3(0.080, 0.050, 0.045);

@@ -111,7 +111,8 @@ void main()
         vec3 n = n0;
         if (abs(n0.y) > 0.5)
         {
-            float waves = WATER_WAVES * 0.5 * NdotE * (1.0 - smoothstep(48.0, 128.0, dist));
+            //Seen from below they are calmer: strong ripples turn the mirror image into a marble.
+            float waves = WATER_WAVES * 0.5 * NdotE * (1.0 - smoothstep(24.0, 96.0, dist)) * (above ? 1.0 : 0.35);
             n = waterNormal(worldPos.xz + cameraPosition.xz, frameTimeCounter, waves);
         }
 
@@ -164,7 +165,8 @@ void main()
             //Shore reflection: project a point far along the reflected ray onto the screen and read
             //the scene copy there. Skipped off screen and where it would show the bottom of the
             //water instead of something above it.
-            vec3 target = worldPos + r * 76.0;
+            //Half the ripple slope: the shore image wobbles instead of breaking apart.
+            vec3 target = worldPos + reflect(viewDir, normalize(n0 + n)) * 76.0;
             vec4 clip = gbufferProjection * (gbufferModelView * vec4(target, 1.0));
             if (clip.w > 0.0)
             {
@@ -197,7 +199,7 @@ void main()
             //between the camera and the surface.
             vec3 nd = (dot(n, viewDir) > 0.0) ? -n : n;
             float cosI = -dot(viewDir, nd);
-            float R = mix(0.03, 1.0, 1.0 - smoothstep(0.3, 0.7, cosI));
+            float R = mix(0.02, 0.75, 1.0 - smoothstep(0.25, 0.65, cosI));
 
             vec3 deep = underwaterColor(skyColor, float(eyeBrightnessSmooth.y) / 240.0);
             vec3 refl = deep;
@@ -205,7 +207,7 @@ void main()
             //Mirror image of the underwater scene, one sample like the reflection from above.
             //Skipped where the sample would show something above the water or the sky.
             const float REACH = 16.0;
-            vec3 r = reflect(viewDir, nd);
+            vec3 r = reflect(viewDir, normalize(nd + ((n0.y > 0.0) ? -n0 : n0)));
             vec3 target = worldPos + r * REACH;
             vec4 clip = gbufferProjection * (gbufferModelView * vec4(target, 1.0));
             if (clip.w > 0.0)
@@ -221,7 +223,7 @@ void main()
                     fade *= 1.0 - smoothstep(-0.6, 0.2, hitY - worldPos.y);
                 }
                 else fade = 0.0;
-                refl = mix(deep, underwaterFog(texture2D(colortex4, ruv).rgb, REACH, deep), fade);
+                refl = mix(deep, underwaterFog(texture2D(colortex4, ruv).rgb, REACH, deep) * 0.8, fade);
             }
 #endif
             col = mix(behind, refl, R);

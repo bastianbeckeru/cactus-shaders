@@ -97,7 +97,7 @@ vec3 surfaceLight(sampler2D lightmapTex, vec2 lmCoord, vec3 direct, vec3 ambient
 
     // Sky light falls off quickly under cover; direct light needs an almost open sky
     // (guards against light leaking into caves where the shadow map does not reach).
-    float skyAmount = mix(skyLevel * skyLevel, sqrt(skyLevel), wet);
+    float skyAmount = mix(skyLevel * skyLevel, skyLevel, wet);
     float directMask = mix(smoothstep(0.5, 0.95, skyLevel), smoothstep(0.03, 0.25, skyLevel), wet);
 
     return block + ambient * skyAmount + direct * sunVis * directMask;
