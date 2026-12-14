@@ -34,22 +34,23 @@ float shadowVisibility(vec3 shadowClip, float nDotL, float foliage)
         shadow2D(shadowtex0, p + vec3( t,  t, 0.0)).r);
 #else
     // Eight bilinear-filtered taps on two rotated rings: a soft penumbra with no visible pattern.
-    // Adaptive: the inner four first; if they all agree (fully lit or fully shadowed, which is most
-    // pixels), the outer four would too, so they are skipped. Only penumbra pixels pay for eight.
+    // Adaptive: the outer four first, since they span the whole kernel. If they all agree (fully
+    // lit or fully shadowed, which is most pixels), the inner four would too, so they are skipped.
+    // Only penumbra pixels pay for eight.
     float t = SHADOW_SOFTNESS / float(shadowMapResolution);
-    float inner = shadow2D(shadowtex0, p + vec3(vec2( 0.35,  0.35) * t, 0.0)).r
-                + shadow2D(shadowtex0, p + vec3(vec2(-0.35,  0.35) * t, 0.0)).r
-                + shadow2D(shadowtex0, p + vec3(vec2( 0.35, -0.35) * t, 0.0)).r
-                + shadow2D(shadowtex0, p + vec3(vec2(-0.35, -0.35) * t, 0.0)).r;
+    float outer = shadow2D(shadowtex0, p + vec3(vec2( 0.92,  0.38) * t, 0.0)).r
+                + shadow2D(shadowtex0, p + vec3(vec2(-0.38,  0.92) * t, 0.0)).r
+                + shadow2D(shadowtex0, p + vec3(vec2(-0.92, -0.38) * t, 0.0)).r
+                + shadow2D(shadowtex0, p + vec3(vec2( 0.38, -0.92) * t, 0.0)).r;
     float vis;
-    if (inner < 0.001 || inner > 3.999)
-        vis = inner * 0.25;
+    if (outer < 0.001 || outer > 3.999)
+        vis = outer * 0.25;
     else
     {
-        float outer = shadow2D(shadowtex0, p + vec3(vec2( 0.92,  0.38) * t, 0.0)).r
-                    + shadow2D(shadowtex0, p + vec3(vec2(-0.38,  0.92) * t, 0.0)).r
-                    + shadow2D(shadowtex0, p + vec3(vec2(-0.92, -0.38) * t, 0.0)).r
-                    + shadow2D(shadowtex0, p + vec3(vec2( 0.38, -0.92) * t, 0.0)).r;
+        float inner = shadow2D(shadowtex0, p + vec3(vec2( 0.35,  0.35) * t, 0.0)).r
+                    + shadow2D(shadowtex0, p + vec3(vec2(-0.35,  0.35) * t, 0.0)).r
+                    + shadow2D(shadowtex0, p + vec3(vec2( 0.35, -0.35) * t, 0.0)).r
+                    + shadow2D(shadowtex0, p + vec3(vec2(-0.35, -0.35) * t, 0.0)).r;
         vis = (inner + outer) * 0.125;
     }
     // Ease the ramp so the penumbra fades in gently instead of linearly.
