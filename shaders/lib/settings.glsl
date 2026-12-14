@@ -56,6 +56,11 @@ const bool shadowHardwareFiltering = true;
 #define SKY_HAZE 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Warm halo painted into the sky around the sun; the sun keeps its vanilla square shape (0 = vanilla).
 #define SUN_GLOW 0.5 // [0.0 0.25 0.5 0.75 1.0]
+// Pixel clouds: vanilla's cloud layout, drawn with soft edges, shading and sunset color. They also
+// show in water reflections and from underwater. Off = vanilla clouds.
+#define PIXEL_CLOUDS
+// Edge softness of Pixel clouds (0 = crisp, rounded cells; 1 = soft and fluffy).
+#define CLOUD_SOFTNESS 0.5 // [0.0 0.25 0.5 0.75 1.0]
 // Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).
 #define SUN_GLARE 0.35 // [0.0 0.2 0.35 0.5 0.75 1.0]
 

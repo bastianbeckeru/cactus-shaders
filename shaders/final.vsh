@@ -1,6 +1,11 @@
 #version 120
 
 #include "/lib/settings.glsl"
+#ifdef PIXEL_CLOUDS
+#include "/lib/clouds.glsl"
+uniform vec3 cameraPosition;
+uniform float frameTimeCounter;
+#endif
 
 uniform sampler2D depthtex0;
 uniform mat4 gbufferProjection;
@@ -46,6 +51,10 @@ void main()
         //Off-screen samples read garbage: ignore them.
         bool onScreen = all(greaterThan(sunUV, vec2(0.0))) && all(lessThan(sunUV, vec2(1.0)));
         visible *= onScreen ? 1.0 : 0.0;
+#ifdef PIXEL_CLOUDS
+        //Clouds are painted into the sky (depth 1): check them directly.
+        visible *= 1.0 - cloudOpacity(normalize(mat3(gbufferModelViewInverse) * sunPosition), cameraPosition, frameTimeCounter);
+#endif
 
         //Strongest when the sun is near the center of the view.
         vec2 d = (sunUV - 0.5) * vec2(aspectRatio, 1.0);

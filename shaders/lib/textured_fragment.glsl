@@ -12,6 +12,9 @@
 #ifdef WATER_PROGRAM
 #include "/lib/sky.glsl"
 #include "/lib/water.glsl"
+#ifdef PIXEL_CLOUDS
+#include "/lib/clouds.glsl"
+#endif
 uniform vec3 cameraPosition;
 uniform vec3 skyColor;
 uniform float rainStrength;
@@ -159,7 +162,13 @@ void main()
 
             //Sky reflection; where the sky is hidden (under trees, in caves) a dim ambient color.
             float skyOpen = smoothstep(0.4, 0.95, coord1.y);
-            vec3 refl = mix(ambientLight * 0.35, waterSkyReflection(r, skyColor, gl_Fog.color.rgb, sunDirW, rainStrength), skyOpen);
+            vec3 skyRefl = waterSkyReflection(r, skyColor, gl_Fog.color.rgb, sunDirW, rainStrength);
+#ifdef PIXEL_CLOUDS
+            //Clouds in the reflected sky (same darkening as the sky reflection).
+            vec4 cloud = cloudLayer(r, cameraPosition, frameTimeCounter, sunDirW, rainStrength, sunsetAmount(sunDirW, rainStrength), false);
+            skyRefl = mix(skyRefl, toLinear(cloud.rgb) * 0.85, cloud.a);
+#endif
+            vec3 refl = mix(ambientLight * 0.35, skyRefl, skyOpen);
 
 #ifdef WATER_SCENE_REFLECTION
             //Shore reflection: project a point far along the reflected ray onto the screen and read

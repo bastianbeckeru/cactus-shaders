@@ -14,6 +14,11 @@
 #include "/lib/color_space.glsl"
 #include "/lib/settings.glsl"
 #include "/lib/sun.glsl"
+#ifdef PIXEL_CLOUDS
+#include "/lib/clouds.glsl"
+uniform vec3 cameraPosition;
+uniform float frameTimeCounter;
+#endif
 
 uniform int renderStage;
 uniform vec3 pxSunDir;
@@ -32,6 +37,7 @@ uniform int isEyeInWater;
 varying vec4 color;
 //Diffuse texture coordinates.
 varying vec2 coord0;
+varying vec3 skyPos;
 
 void main()
 {
@@ -47,6 +53,11 @@ void main()
         float golden = 1.0 - smoothstep(0.05, 0.40, sunHeight);
         col.rgb *= mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.70, 0.42), golden);
     }
+
+#ifdef PIXEL_CLOUDS
+    //Pixel: the sun and moon go behind the clouds (they blend additively, so dimming is enough).
+    col.rgb *= 1.0 - cloudOpacity(normalize(skyPos), cameraPosition, frameTimeCounter);
+#endif
 
     //Output the result.
     //Pixel: linear output; the final pass converts back to sRGB.
