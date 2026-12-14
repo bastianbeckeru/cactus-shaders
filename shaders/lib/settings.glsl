@@ -15,8 +15,10 @@
 
 // Sun shadows. Turning them off also skips the shadow pass entirely (see shaders.properties).
 #define SHADOWS
-// Shadow edge softness: 1 = one filtered sample (cheapest), 2 = four filtered samples (softer).
-#define SHADOW_FILTER 2 // [1 2]
+// Shadow edge filter: 1 = one filtered sample (hard, cheapest), 2 = four samples, 3 = eight samples (soft).
+#define SHADOW_FILTER 3 // [1 2 3]
+// Penumbra width in shadow map texels for filters 2 and 3. Wider is softer.
+#define SHADOW_SOFTNESS 2.5 // [1.0 1.5 2.0 2.5 3.0 4.0]
 // How dark shadowed ground gets compared to direct sun (0 = no visible shadow).
 #define SHADOW_DARKNESS 0.3 // [0.15 0.2 0.25 0.3 0.35 0.4 0.5]
 // Mobs, players and dropped items cast shadows.

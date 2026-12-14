@@ -23,14 +23,29 @@ float shadowVisibility(vec3 shadowClip, float nDotL)
 
 #if SHADOW_FILTER == 1
     float vis = shadow2D(shadowtex0, p).r;
-#else
-    // Four bilinear-filtered taps: a 4x4 texel soft edge for the price of four reads.
-    float t = 1.0 / float(shadowMapResolution);
+#elif SHADOW_FILTER == 2
+    // Four bilinear-filtered taps on a square.
+    float t = SHADOW_SOFTNESS * 0.5 / float(shadowMapResolution);
     float vis = 0.25 * (
         shadow2D(shadowtex0, p + vec3(-t, -t, 0.0)).r +
         shadow2D(shadowtex0, p + vec3( t, -t, 0.0)).r +
         shadow2D(shadowtex0, p + vec3(-t,  t, 0.0)).r +
         shadow2D(shadowtex0, p + vec3( t,  t, 0.0)).r);
+#else
+    // Eight bilinear-filtered taps on two rotated rings: a soft penumbra with no visible pattern.
+    float t = SHADOW_SOFTNESS / float(shadowMapResolution);
+    float vis = 0.0;
+    vis += shadow2D(shadowtex0, p + vec3(vec2( 0.35,  0.35) * t, 0.0)).r;
+    vis += shadow2D(shadowtex0, p + vec3(vec2(-0.35,  0.35) * t, 0.0)).r;
+    vis += shadow2D(shadowtex0, p + vec3(vec2( 0.35, -0.35) * t, 0.0)).r;
+    vis += shadow2D(shadowtex0, p + vec3(vec2(-0.35, -0.35) * t, 0.0)).r;
+    vis += shadow2D(shadowtex0, p + vec3(vec2( 0.92,  0.38) * t, 0.0)).r;
+    vis += shadow2D(shadowtex0, p + vec3(vec2(-0.38,  0.92) * t, 0.0)).r;
+    vis += shadow2D(shadowtex0, p + vec3(vec2(-0.92, -0.38) * t, 0.0)).r;
+    vis += shadow2D(shadowtex0, p + vec3(vec2( 0.38, -0.92) * t, 0.0)).r;
+    vis *= 0.125;
+    // Ease the ramp so the penumbra fades in gently instead of linearly.
+    vis = vis * vis * (3.0 - 2.0 * vis);
 #endif
 
     return mix(vis, 1.0, fade) * facing;

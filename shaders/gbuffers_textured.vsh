@@ -83,14 +83,14 @@ void main()
     fogColor = gl_Fog.color.rgb * mix(vec3(1.0), GOLDEN_FOG, golden * toSun * toSun * SUN_WARMTH);
 
 #ifdef SHADOWS
-    //Pixel: shadow lookup position, pushed out along the normal by about 1.5 shadow texels
+    //Pixel: shadow lookup position, pushed out along the normal by a few shadow texels (more for softer shadows)
     //so surfaces do not shadow themselves (shadow acne).
     vec3 lightDir = normalize(mat3(gbufferModelViewInverse) * shadowLightPosition);
     sunInfo = vec2(dot(normal, lightDir), daylight(sunDir, rainStrength));
 
     vec4 sc = shadowProjection * (shadowModelView * vec4(pos, 1.0));
     float texel = 2.0 * shadowDistance / float(shadowMapResolution);
-    float bias = 1.5 * texel * shadowDistortFactor(sc.xy) + 0.02;
+    float bias = (1.0 + 0.5 * SHADOW_SOFTNESS) * texel * shadowDistortFactor(sc.xy) + 0.02;
     shadowClip = (shadowProjection * (shadowModelView * vec4(pos + normal * bias, 1.0))).xyz;
 #endif
 }
