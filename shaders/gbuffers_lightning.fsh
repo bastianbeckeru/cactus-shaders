@@ -1,4 +1,4 @@
-// Pixel: lightning bolts. Unlit and bright (HDR: the final pass tonemaps it), so the bolt is a
+// Cactus: lightning bolts. Unlit and bright (HDR: the final pass tonemaps it), so the bolt is a
 // flash of light instead of a shaded, fogged shape.
 #version 120
 

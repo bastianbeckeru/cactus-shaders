@@ -1,8 +1,8 @@
-// Pixel: how much "golden hour" there is right now. Shared by the sky, the lighting and the clouds,
+// Cactus: how much "golden hour" there is right now. Shared by the sky, the lighting and the clouds,
 // so all of them turn warm at the same time.
 
-#ifndef PIXEL_TIME_OF_DAY
-#define PIXEL_TIME_OF_DAY
+#ifndef CACTUS_TIME_OF_DAY
+#define CACTUS_TIME_OF_DAY
 
 // Computed once per frame in shaders.properties.
 uniform float pxSunset;

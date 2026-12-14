@@ -1,4 +1,4 @@
-// Pixel: water surface. Drawn opaque: it reads the opaque scene copied by the deferred pass
+// Cactus: water surface. Drawn opaque: it reads the opaque scene copied by the deferred pass
 // (colortex4), so it computes by itself what shows through the water and what it reflects.
 //   body:       scene below, refracted by the ripples and absorbed with depth (clear at the
 //               shore, dark teal in deep water).

@@ -18,7 +18,7 @@ uniform mat4 gbufferModelViewInverse;
 //Pass vertex information to fragment shader.
 varying vec4 color;
 varying vec2 coord0;
-//Pixel: camera-relative world position, for the face normal and the view direction.
+//Cactus: camera-relative world position, for the face normal and the view direction.
 varying vec3 worldPos;
 
 void main()

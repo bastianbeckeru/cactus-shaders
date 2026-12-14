@@ -1,4 +1,4 @@
-// Pixel: sun shadow lookup for the forward gbuffers pass (no extra fullscreen passes).
+// Cactus: sun shadow lookup for the forward gbuffers pass (no extra fullscreen passes).
 
 #include "/lib/shadow_space.glsl"
 

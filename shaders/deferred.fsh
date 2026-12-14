@@ -1,5 +1,5 @@
 #version 120
-// Pixel: fullscreen pass after opaque geometry, before water and other translucents.
+// Cactus: fullscreen pass after opaque geometry, before water and other translucents.
 //  1. Ambient occlusion (SSAO): soft contact shadows in creases, under overhangs and at the foot
 //     of walls, from the depth of nearby pixels. Vanilla's smooth lighting already darkens block
 //     corners; this adds the larger, softer shading it cannot.
@@ -16,12 +16,12 @@ const int colortex4Format = R11F_G11F_B10F;
 */
 
 uniform sampler2D colortex0;
-#if defined SSAO || defined PIXEL_CLOUDS
+#if defined SSAO || defined CACTUS_CLOUDS
 uniform sampler2D depthtex0;
 uniform mat4 gbufferProjection;
 #endif
 
-#ifdef PIXEL_CLOUDS
+#ifdef CACTUS_CLOUDS
 #include "/lib/color_space.glsl"
 #include "/lib/time_of_day.glsl"
 #include "/lib/clouds.glsl"
@@ -84,7 +84,7 @@ varying vec2 texcoord;
 void main()
 {
     vec3 col = texture2D(colortex0, texcoord).rgb;
-#if defined SSAO || defined PIXEL_CLOUDS
+#if defined SSAO || defined CACTUS_CLOUDS
     float d = texture2D(depthtex0, texcoord).r;
 #endif
 #ifdef SSAO
@@ -97,7 +97,7 @@ void main()
             col *= mix(ambientOcclusion(texcoord, z), 1.0, smoothstep(32.0, 48.0, z));
     }
 #endif
-#ifdef PIXEL_CLOUDS
+#ifdef CACTUS_CLOUDS
     //Sky pixels: the view ray from the projection, then to world space. Not in lava or powder
     //snow, where the sky is fogged out.
     if (d >= 1.0 && isEyeInWater <= 1)

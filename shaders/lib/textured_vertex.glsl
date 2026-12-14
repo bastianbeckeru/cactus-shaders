@@ -1,4 +1,4 @@
-// Pixel: shared body of gbuffers_textured and gbuffers_water. Water code is compiled only
+// Cactus: shared body of gbuffers_textured and gbuffers_water. Water code is compiled only
 // when WATER_PROGRAM is defined.
 
 #include "/lib/settings.glsl"
@@ -32,7 +32,7 @@ uniform mat4 gbufferModelViewInverse;
 uniform vec3 pxSunDir;
 uniform float rainStrength;
 //Darkness effect (Warden, sculk shrieker): 0-1, pulsing. Vanilla's lightmap already dims block
-//light with it; the sun and sky light are Pixel's own, so they are dimmed here.
+//light with it; the sun and sky light are Cactus's own, so they are dimmed here.
 uniform float darknessLightFactor;
 #ifdef SHADOWS
 //Shadow space matrices and light direction (sun by day, moon by night), view space.

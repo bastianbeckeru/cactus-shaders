@@ -1,4 +1,4 @@
-// Pixel: fog and distance haze for the forward gbuffers pass.
+// Cactus: fog and distance haze for the forward gbuffers pass.
 
 // dist: distance to the camera in blocks. farDist: render distance in blocks.
 // skyAtEye: 0-1 sky light at the camera, so caves get no blue haze.

@@ -33,6 +33,6 @@ void main()
     col.rgb = mix(col.rgb, gl_Fog.color.rgb, fog);
 
     //Output the result.
-    //Pixel: linear output; the final pass converts back to sRGB.
+    //Cactus: linear output; the final pass converts back to sRGB.
     gl_FragData[0] = vec4(toLinear(col.rgb * (1.-blindness)), col.a);
 }

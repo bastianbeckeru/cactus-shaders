@@ -1,12 +1,12 @@
-// Pixel: clouds drawn over the visible sky in the deferred pass instead of vanilla's cloud geometry (shaders.properties turns
+// Cactus: clouds drawn over the visible sky in the deferred pass instead of vanilla's cloud geometry (shaders.properties turns
 // vanilla clouds off). Same layout as vanilla: Minecraft's own clouds.png (or the resource pack's),
 // one texel per 12x12 block cell, at the dimension's cloud height, drifting west. What changes:
 // smooth rounded edges, light that darkens thick parts, sunset color, and a fade into the distance.
 // Being part of the sky, they also show in the water reflection and through the water from below.
 // Cost: 8 reads of a tiny texture per visible sky pixel (none where terrain hides the sky).
 
-#ifndef PIXEL_CLOUD_LAYER
-#define PIXEL_CLOUD_LAYER
+#ifndef CACTUS_CLOUD_LAYER
+#define CACTUS_CLOUD_LAYER
 
 uniform sampler2D cloudtex;
 uniform float cloudHeight;

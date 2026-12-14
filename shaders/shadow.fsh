@@ -1,4 +1,4 @@
-// Pixel: shadow pass. Only depth matters. Transparent texels (flowers, grass, glass panes) are cut out,
+// Cactus: shadow pass. Only depth matters. Transparent texels (flowers, grass, glass panes) are cut out,
 // except on leaves, which cast a solid shadow like a full block.
 #version 120
 

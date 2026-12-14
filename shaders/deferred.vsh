@@ -1,5 +1,5 @@
 #version 120
-// Pixel: fullscreen pass after opaque geometry, before water and other translucents.
+// Cactus: fullscreen pass after opaque geometry, before water and other translucents.
 
 varying vec2 texcoord;
 

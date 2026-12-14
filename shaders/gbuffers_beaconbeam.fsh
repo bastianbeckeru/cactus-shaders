@@ -1,4 +1,4 @@
-// Pixel: beacon beam. Full bright like in vanilla (instead of dimming at night), with vanilla fog.
+// Cactus: beacon beam. Full bright like in vanilla (instead of dimming at night), with vanilla fog.
 #version 120
 
 #include "/lib/color_space.glsl"

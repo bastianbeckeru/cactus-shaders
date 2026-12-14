@@ -1,6 +1,11 @@
-# Pixel
+# Cactus
 
-A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (sky, clouds, sun, moon and textures stay as they are) and only makes the game feel warmer and nicer.
+A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (textures, the square sun and moon, the vanilla cloud layout) and only makes the game feel warmer and nicer. Like a cactus, it needs very little to thrive: it is built to hold 60 fps on integrated GPUs.
+
+## Requirements
+
+- Minecraft Java with [Iris](https://irisshaders.dev) (developed on Minecraft 26.4, Iris 1.12 and Sodium 0.9).
+- No other mods needed.
 
 ## Features
 
@@ -20,10 +25,17 @@ A lightweight Minecraft Java shaderpack for Iris that keeps the vanilla look (sk
 
 The sky, sun and moon keep their vanilla shapes and textures, and clouds keep the vanilla layout. Every effect has a slider in the shader options screen.
 
-## Install for development
+## Install
 
-Symlink this folder into `~/.minecraft/shaderpacks/` and select it in Iris.
+Download the repository as a zip (Code → Download ZIP), drop it into `.minecraft/shaderpacks/` without unzipping it, and select Cactus in Video Settings → Shader Packs.
+
+For development, symlink this folder into `~/.minecraft/shaderpacks/` instead.
 
 ## Credits
 
-Based on the [Iris Example Shaderpack](https://github.com/IrisShaders/Iris-Example-Shaderpack), itself based on XorDev's Default Shaderpack (free to use; credit appreciated). `shaders/lib/iris_required.glsl` was made by Balint for Iris and keeps its notice. See [LICENSE](LICENSE).
+- The sunset palette, the rain look and the underwater look were tuned against [MakeUp Ultra Fast](https://modrinth.com/shader/makeup-ultra-fast-shaders) by XavierFST, used as a visual reference (no code was copied).
+- Based on the [Iris Example Shaderpack](https://github.com/IrisShaders/Iris-Example-Shaderpack), itself based on XorDev's Default Shaderpack (free to use; credit appreciated). `shaders/lib/iris_required.glsl` was made by Balint for Iris and keeps its notice.
+
+## License
+
+MIT, except for the third-party parts listed in [LICENSE](LICENSE).

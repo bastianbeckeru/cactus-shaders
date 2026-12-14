@@ -48,7 +48,7 @@ void main()
     vec3 sunDir = pxSunDir;
     float sunset = sunsetAmount(sunDir, rainStrength);
 
-    //Pixel: clouds keep their vanilla shape and shading. At sunset they turn peach where the low sun
+    //Cactus: clouds keep their vanilla shape and shading. At sunset they turn peach where the low sun
     //reaches them (tops, undersides, sides facing it) and dusty blue only on sides facing away. The
     //face normal comes from screen derivatives (clouds are flat boxes), flipped toward the camera.
     //Near the sun they glow brighter, as thin cloud scatters sunlight forward.
@@ -75,6 +75,6 @@ void main()
     col.rgb = mix(col.rgb, fogCol, fog);
 
     //Output the result.
-    //Pixel: linear output; the final pass converts back to sRGB.
+    //Cactus: linear output; the final pass converts back to sRGB.
     gl_FragData[0] = vec4(toLinear(col.rgb), col.a);
 }

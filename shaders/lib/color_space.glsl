@@ -1,4 +1,4 @@
-// Pixel: conversions between the sRGB colors Minecraft stores and the linear values light adds up in.
+// Cactus: conversions between the sRGB colors Minecraft stores and the linear values light adds up in.
 // Every gbuffers program writes linear color into colortex0 (RGBA16F); the final pass converts back.
 
 vec3 toLinear(vec3 c)

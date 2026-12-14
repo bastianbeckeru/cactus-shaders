@@ -1,4 +1,4 @@
-// Pixel: rain and snow. Vanilla geometry; light comes from vanilla's lightmap.
+// Cactus: rain and snow. Vanilla geometry; light comes from vanilla's lightmap.
 #version 120
 
 varying vec4 color;

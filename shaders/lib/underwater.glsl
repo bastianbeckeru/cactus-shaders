@@ -1,11 +1,11 @@
-// Pixel: what the camera sees from inside water. Applied once in the final pass, by the distance to
+// Cactus: what the camera sees from inside water. Applied once in the final pass, by the distance to
 // the first surface on screen (the water surface included). So things above the water, seen from
 // below through the surface, only fade by the water in between, as in MakeUp. Light is absorbed per
 // block, red first, and replaced by light scattered by the water itself: dark teal.
 // Requires color_space.glsl and settings.glsl.
 
-#ifndef PIXEL_UNDERWATER
-#define PIXEL_UNDERWATER
+#ifndef CACTUS_UNDERWATER
+#define CACTUS_UNDERWATER
 
 // Scattered light at full daylight near the surface: grayish blue-teal (linear; about sRGB
 // 0.20, 0.29, 0.32), as in MakeUp.

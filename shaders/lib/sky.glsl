@@ -1,4 +1,4 @@
-// Pixel: afternoon and sunset sky colors, shared by the sky, the fog and the clouds,
+// Cactus: afternoon and sunset sky colors, shared by the sky, the fog and the clouds,
 // so the horizon, distant terrain and clouds always agree.
 
 #include "/lib/time_of_day.glsl"

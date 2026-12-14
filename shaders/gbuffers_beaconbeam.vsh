@@ -1,4 +1,4 @@
-// Pixel: beacon beam. A light source: no lighting, only vanilla fog.
+// Cactus: beacon beam. A light source: no lighting, only vanilla fog.
 #version 120
 
 varying vec4 color;

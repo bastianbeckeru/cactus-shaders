@@ -1,4 +1,4 @@
-// Pixel: final color grade. A few multiplies per pixel in the final pass.
+// Cactus: final color grade. A few multiplies per pixel in the final pass.
 
 vec3 colorGrade(vec3 c, vec2 uv)
 {

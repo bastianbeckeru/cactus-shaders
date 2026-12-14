@@ -1,4 +1,4 @@
-// Pixel: rain and snow as light, translucent gray-white streaks (MakeUp-like) instead of saturated
+// Cactus: rain and snow as light, translucent gray-white streaks (MakeUp-like) instead of saturated
 // blue ones. Lit by vanilla's lightmap, so they still darken at night and under cover.
 #version 120
 

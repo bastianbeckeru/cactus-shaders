@@ -1,4 +1,4 @@
-// Pixel: shadow map space shared by the shadow pass and the lookup.
+// Cactus: shadow map space shared by the shadow pass and the lookup.
 
 // Higher values spend more shadow map resolution near the player.
 const float SHADOW_DISTORT = 0.85;

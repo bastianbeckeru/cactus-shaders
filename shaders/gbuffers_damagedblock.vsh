@@ -1,4 +1,4 @@
-// Pixel: block breaking cracks.
+// Cactus: block breaking cracks.
 #version 120
 
 varying vec4 color;

@@ -1,4 +1,4 @@
-// Pixel: shadow pass. Renders shadow casters from the sun into a distorted shadow map.
+// Cactus: shadow pass. Renders shadow casters from the sun into a distorted shadow map.
 #version 120
 
 #include "/lib/settings.glsl"

@@ -1,4 +1,4 @@
-// Pixel v2 lighting: direct sun (warm, directional, shadowed) + sky ambient (cool, fills shadows)
+// Cactus v2 lighting: direct sun (warm, directional, shadowed) + sky ambient (cool, fills shadows)
 // + block light (warm), all in linear HDR. Sun and sky are computed per vertex; the per-pixel
 // work is two lightmap reads and a few multiplies.
 

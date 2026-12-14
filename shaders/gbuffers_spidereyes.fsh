@@ -1,4 +1,4 @@
-// Pixel: spider, enderman and phantom eyes. Unlit, so they glow in the dark like in vanilla
+// Cactus: spider, enderman and phantom eyes. Unlit, so they glow in the dark like in vanilla
 // (Iris blends them additively).
 #version 120
 

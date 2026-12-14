@@ -1,4 +1,4 @@
-// Pixel: shared body of gbuffers_textured and gbuffers_water. Water code is compiled only
+// Cactus: shared body of gbuffers_textured and gbuffers_water. Water code is compiled only
 // when WATER_PROGRAM is defined.
 
 #include "/lib/settings.glsl"
@@ -12,7 +12,7 @@
 #ifdef WATER_PROGRAM
 #include "/lib/sky.glsl"
 #include "/lib/water.glsl"
-#ifdef PIXEL_CLOUDS
+#ifdef CACTUS_CLOUDS
 #include "/lib/clouds.glsl"
 #endif
 uniform vec3 cameraPosition;
@@ -176,7 +176,7 @@ void main()
             //Sky reflection; where the sky is hidden (under trees, in caves) a dim ambient color.
             float skyOpen = smoothstep(0.4, 0.95, coord1.y);
             vec3 skyRefl = waterSkyReflection(r, skyColor, gl_Fog.color.rgb, sunDirW, rainStrength);
-#ifdef PIXEL_CLOUDS
+#ifdef CACTUS_CLOUDS
             //Clouds in the reflected sky (same darkening as the sky reflection).
             if (mirror > 0.0)
             {

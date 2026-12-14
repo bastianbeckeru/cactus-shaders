@@ -1,7 +1,7 @@
 #version 120
 
 #include "/lib/settings.glsl"
-#ifdef PIXEL_CLOUDS
+#ifdef CACTUS_CLOUDS
 #include "/lib/clouds.glsl"
 uniform vec3 cameraPosition;
 uniform float frameTimeCounter;
@@ -18,7 +18,7 @@ uniform float aspectRatio;
 
 varying vec4 color;
 varying vec2 coord0;
-//Pixel: sun position on screen (0-1) and how strongly it dazzles (0 = not at all).
+//Cactus: sun position on screen (0-1) and how strongly it dazzles (0 = not at all).
 varying vec2 sunUV;
 varying float glare;
 varying float sunHeight;
@@ -30,7 +30,7 @@ void main()
     color = gl_Color;
     coord0 = (gl_MultiTexCoord0).xy;
 
-    //Pixel: computed once per corner of the screen, not per pixel.
+    //Cactus: computed once per corner of the screen, not per pixel.
     sunHeight = normalize(mat3(gbufferModelViewInverse) * sunPosition).y;
     vec4 clip = gbufferProjection * vec4(sunPosition, 1.0);
     sunUV = clip.xy / clip.w * 0.5 + 0.5;
@@ -51,7 +51,7 @@ void main()
         //Off-screen samples read garbage: ignore them.
         bool onScreen = all(greaterThan(sunUV, vec2(0.0))) && all(lessThan(sunUV, vec2(1.0)));
         visible *= onScreen ? 1.0 : 0.0;
-#ifdef PIXEL_CLOUDS
+#ifdef CACTUS_CLOUDS
         //Clouds are painted into the sky (depth 1): check them directly.
         visible *= 1.0 - cloudOpacity(normalize(mat3(gbufferModelViewInverse) * sunPosition), cameraPosition, frameTimeCounter);
 #endif

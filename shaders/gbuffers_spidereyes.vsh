@@ -1,4 +1,4 @@
-// Pixel: spider, enderman and phantom eyes. Glow on their own: no lighting.
+// Cactus: spider, enderman and phantom eyes. Glow on their own: no lighting.
 #version 120
 
 varying vec4 color;

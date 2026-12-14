@@ -1,4 +1,4 @@
-// Pixel: sky gradient, stars and sunset fan. Same as vanilla plus a halo around the sun.
+// Cactus: sky gradient, stars and sunset fan. Same as vanilla plus a halo around the sun.
 #version 120
 
 uniform mat4 gbufferModelView;

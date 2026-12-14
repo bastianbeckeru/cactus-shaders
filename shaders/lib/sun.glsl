@@ -1,4 +1,4 @@
-// Pixel: sun color and halo shared by the sky, the sun disc and the final pass.
+// Cactus: sun color and halo shared by the sky, the sun disc and the final pass.
 
 const vec3 SUN_HALO_DAY    = vec3(1.00, 0.86, 0.62);
 const vec3 SUN_HALO_GOLDEN = vec3(1.00, 0.58, 0.28);
