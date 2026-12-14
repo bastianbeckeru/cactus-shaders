@@ -55,6 +55,17 @@ const bool shadowHardwareFiltering = true;
 // Looking at an unblocked sun darkens the rest of the image and adds a soft glare around it (0 = off).
 #define SUN_GLARE 0.35 // [0.0 0.2 0.35 0.5 0.75 1.0]
 
+// ---- Water ----
+
+// Sky reflection on water, stronger at grazing angles (0 = vanilla water).
+#define WATER_REFLECTION 1.0 // [0.0 0.25 0.5 0.75 1.0]
+// Small animated waves on the water surface (light only, the blocks do not move; 0 = flat).
+#define WATER_WAVES 1.0 // [0.0 0.5 1.0 1.5 2.0]
+// How much of the vanilla water texture detail stays (1 = vanilla, 0 = flat color).
+#define WATER_TEXTURE 0.4 // [0.0 0.2 0.4 0.6 0.8 1.0]
+// Sun and moon highlight on water (0 = off).
+#define WATER_SPECULAR 1.0 // [0.0 0.5 1.0 1.5 2.0]
+
 // ---- Color (final pass) ----
 
 // Overall brightness before the tonemap.
