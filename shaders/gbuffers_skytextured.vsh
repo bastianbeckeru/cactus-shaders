@@ -18,8 +18,6 @@ uniform mat4 gbufferModelViewInverse;
 //Pass vertex information to fragment shader.
 varying vec4 color;
 varying vec2 coord0;
-//Pixel: world direction of this vertex, for the clouds in front of the sun and moon.
-varying vec3 skyPos;
 
 void main()
 {
@@ -34,5 +32,4 @@ void main()
     color = vec4(gl_Color.rgb, gl_Color.a);
     //Output diffuse texture coordinates to fragment shader.
     coord0 = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
-    skyPos = pos;
 }

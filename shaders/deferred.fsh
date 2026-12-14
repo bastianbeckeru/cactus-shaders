@@ -3,7 +3,10 @@
 //  1. Ambient occlusion (SSAO): soft contact shadows in creases, under overhangs and at the foot
 //     of walls, from the depth of nearby pixels. Vanilla's smooth lighting already darkens block
 //     corners; this adds the larger, softer shading it cannot.
-//  2. Copies the result to colortex4: water reads it to show what is below the surface and to
+//  2. Clouds (lib/clouds.glsl) over the sky. Iris draws the sky before the terrain, so clouds
+//     computed in the sky pass would cost on every pixel above the horizon, even behind a hill or
+//     a roof. Here the depth is known: only pixels where the sky is actually visible pay.
+//  3. Copies the result to colortex4: water reads it to show what is below the surface and to
 //     reflect the shore.
 
 #include "/lib/settings.glsl"
@@ -13,9 +16,25 @@ const int colortex4Format = R11F_G11F_B10F;
 */
 
 uniform sampler2D colortex0;
-#ifdef SSAO
+#if defined SSAO || defined PIXEL_CLOUDS
 uniform sampler2D depthtex0;
 uniform mat4 gbufferProjection;
+#endif
+
+#ifdef PIXEL_CLOUDS
+#include "/lib/color_space.glsl"
+#include "/lib/time_of_day.glsl"
+#include "/lib/clouds.glsl"
+uniform mat4 gbufferModelViewInverse;
+uniform vec3 cameraPosition;
+uniform vec3 pxSunDir;
+uniform float frameTimeCounter;
+uniform float rainStrength;
+uniform float blindness;
+uniform int isEyeInWater;
+#endif
+
+#ifdef SSAO
 
 //Distance along the view axis for a depth buffer value.
 float linearDepth(float depth)
@@ -36,12 +55,18 @@ float ambientOcclusion(vec2 uv, float z)
     //with the neighboring pixels.
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
 
+    //Pair i points at (i + noise) * 60 degrees: the first direction from one sine and cosine, the
+    //next ones by turning it 60 degrees each time (instead of a sine and cosine per pair).
+    float a = noise * 1.04719755;
+    vec2 dir = vec2(cos(a), sin(a));
+    const mat2 TURN60 = mat2(0.5, 0.8660254, -0.8660254, 0.5);
+
     float occ = 0.0;
     for (int i = 0; i < 3; i++)
     {
-        float a = (float(i) + noise) * 1.04719755;
         float r = (float(i) + 0.5 + 0.5 * noise) / 3.0;
-        vec2 off = vec2(cos(a), sin(a)) * scale * r;
+        vec2 off = dir * scale * r;
+        dir = TURN60 * dir;
         float d1 = z - linearDepth(texture2D(depthtex0, uv + off).r);
         float d2 = z - linearDepth(texture2D(depthtex0, uv - off).r);
         float range = RADIUS * r;
@@ -59,8 +84,10 @@ varying vec2 texcoord;
 void main()
 {
     vec3 col = texture2D(colortex0, texcoord).rgb;
-#ifdef SSAO
+#if defined SSAO || defined PIXEL_CLOUDS
     float d = texture2D(depthtex0, texcoord).r;
+#endif
+#ifdef SSAO
     //Skip the sky and the hand (Iris draws the hand with depth below 0.56).
     if (d < 1.0 && d > 0.56)
     {
@@ -68,6 +95,21 @@ void main()
         //Fades out from 32 to 48 blocks, where it would only add noise.
         if (z < 48.0)
             col *= mix(ambientOcclusion(texcoord, z), 1.0, smoothstep(32.0, 48.0, z));
+    }
+#endif
+#ifdef PIXEL_CLOUDS
+    //Sky pixels: the view ray from the projection, then to world space. Not in lava or powder
+    //snow, where the sky is fogged out.
+    if (d >= 1.0 && isEyeInWater <= 1)
+    {
+        vec2 ray = (texcoord * 2.0 - 1.0) / vec2(gbufferProjection[0][0], gbufferProjection[1][1]);
+        vec3 dir = normalize(mat3(gbufferModelViewInverse) * vec3(ray, -1.0));
+        vec4 cloud = cloudLayer(dir, cameraPosition, frameTimeCounter, pxSunDir, rainStrength,
+                                sunsetAmount(pxSunDir, rainStrength), true);
+        //Blended in sRGB like the sky gradient itself, so the edges look as before. Covers the
+        //sun, moon and stars drawn behind.
+        if (cloud.a > 0.0)
+            col = toLinear(mix(toSRGB(col), cloud.rgb * (1.0 - blindness), cloud.a));
     }
 #endif
     gl_FragData[0] = vec4(col, 1.0);

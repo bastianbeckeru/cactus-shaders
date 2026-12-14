@@ -5,11 +5,6 @@
 #include "/lib/sun.glsl"
 #include "/lib/sky.glsl"
 #include "/lib/color_space.glsl"
-#ifdef PIXEL_CLOUDS
-#include "/lib/clouds.glsl"
-uniform vec3 cameraPosition;
-uniform float frameTimeCounter;
-#endif
 
 uniform float blindness;
 uniform int isEyeInWater;
@@ -43,19 +38,8 @@ void main()
         float sunset = sunsetAmount(sunDir, rainStrength);
         float halo = sunHalo(c) * (1.0 + sunset) + sunset * 0.3 * c2 * c2 * c2;
         col.rgb += sunHaloColor(sunDir.y, rainStrength) * halo * SUN_GLOW;
-#ifdef PIXEL_CLOUDS
-        vec4 cloud = cloudLayer(viewDir, cameraPosition, frameTimeCounter, sunDir, rainStrength, sunset, true);
-        col.rgb = mix(col.rgb, cloud.rgb, cloud.a);
-#endif
+        //Clouds are added over the visible sky in the deferred pass.
     }
-#ifdef PIXEL_CLOUDS
-    //Stars and the sunset fan are drawn on top of the sky: hide them behind the clouds.
-    else if (renderStage != MC_RENDER_STAGE_SKY && isEyeInWater <= 1)
-    {
-        float hidden = cloudOpacity(normalize(skyPos), cameraPosition, frameTimeCounter);
-        col *= 1.0 - hidden;
-    }
-#endif
 
     //Linear output; the final pass converts back to sRGB.
     gl_FragData[0] = vec4(toLinear(col.rgb * (1.-blindness)), col.a);
