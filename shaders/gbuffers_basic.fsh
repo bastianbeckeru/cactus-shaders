@@ -12,6 +12,8 @@
 #version 120
 
 #include "/lib/color_space.glsl"
+#include "/lib/settings.glsl"
+#include "/lib/underwater.glsl"
 
 //0-1 amount of blindness.
 uniform float blindness;
@@ -24,6 +26,13 @@ varying vec4 color;
 void main()
 {
     vec4 col = color;
+
+    //Pixel: water fog like the rest of the scene.
+    if (isEyeInWater == 1)
+    {
+        gl_FragData[0] = vec4(underwaterFog(toLinear(col.rgb * (1.-blindness)), gl_FogFragCoord, underwaterColor(gl_Fog.color.rgb)), col.a);
+        return;
+    }
 
     //Calculate fog intensity in or out of water.
     float fog = (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):

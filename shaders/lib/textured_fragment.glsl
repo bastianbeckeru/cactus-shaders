@@ -4,6 +4,7 @@
 #include "/lib/settings.glsl"
 #include "/lib/lighting.glsl"
 #include "/lib/atmosphere.glsl"
+#include "/lib/underwater.glsl"
 #ifdef SHADOWS
 #include "/lib/shadows.glsl"
 #endif
@@ -92,6 +93,8 @@ void main()
 
     vec3 light = surfaceLight(lightmap, lm, directLight, ambientLight, sunVis) * (1.0 - blindness);
     vec3 col = toLinear(albedo.rgb) * light;
+    //Fog already covers the whole path to this pixel (water surface seen from below).
+    bool fogDone = false;
 
 #ifdef WATER_PROGRAM
     if (isWater > 0.5)
@@ -106,7 +109,7 @@ void main()
 
         //Ripples on top faces, flattened at grazing angles and far away so they do not shimmer.
         vec3 n = n0;
-        if (n0.y > 0.5)
+        if (abs(n0.y) > 0.5)
         {
             float waves = WATER_WAVES * 0.5 * NdotE * (1.0 - smoothstep(48.0, 128.0, dist));
             n = waterNormal(worldPos.xz + cameraPosition.xz, frameTimeCounter, waves);
@@ -186,6 +189,16 @@ void main()
             float spec = pow(max(dot(r, lightDirW), 0.0), 300.0) * 8.0 * WATER_SPECULAR * sunVis * skyOpen;
             col = mix(body, refl, F) + specLight * spec;
         }
+        else if (isEyeInWater == 1)
+        {
+            //From below: the scene above shows only through a cone around straight up (Snell's
+            //window, ~49 degrees). Outside it the surface mirrors the water below: deep teal.
+            //What shows through was already fogged over its full distance, so no fog on top.
+            float window = smoothstep(0.55, 0.75, abs(dot(viewDir, n)));
+            vec3 deep = underwaterColor(gl_Fog.color.rgb);
+            col = mix(underwaterFog(deep * 0.6, dist, deep), behind, window);
+            fogDone = true;
+        }
         albedo.a = 1.0;
     }
 #endif
@@ -193,8 +206,14 @@ void main()
     //Hurt and creeper flashes.
     col = mix(col, toLinear(entityColor.rgb), entityColor.a);
 
-    //Underwater and in lava: vanilla fog. Otherwise eased fog plus distance haze.
-    if (isEyeInWater > 0)
+    //Underwater: water absorption and scattering. Lava and powder snow: vanilla fog. Otherwise
+    //eased fog plus distance haze.
+    if (isEyeInWater == 1)
+    {
+        if (!fogDone)
+            col = underwaterFog(col, gl_FogFragCoord, underwaterColor(gl_Fog.color.rgb));
+    }
+    else if (isEyeInWater > 1)
     {
         float fog = 1.0 - exp(-gl_FogFragCoord * gl_Fog.density);
         col = mix(col, toLinear(gl_Fog.color.rgb), fog);

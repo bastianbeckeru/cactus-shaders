@@ -5,6 +5,7 @@
 #include "/lib/sun.glsl"
 #include "/lib/sky.glsl"
 #include "/lib/color_space.glsl"
+#include "/lib/underwater.glsl"
 
 uniform float blindness;
 uniform int isEyeInWater;
@@ -17,6 +18,17 @@ varying vec3 sunDir;
 
 void main()
 {
+    //Pixel: from inside water the sky is only seen through the surface: water color, lighter
+    //looking up. Stars and the sunset fan are hidden.
+    if (isEyeInWater == 1)
+    {
+        if (renderStage != MC_RENDER_STAGE_SKY) discard;
+        float up = max(normalize(skyPos).y, 0.0);
+        vec3 water = underwaterColor(gl_Fog.color.rgb) * (1.0 + up * up);
+        gl_FragData[0] = vec4(water * (1.0 - blindness), 1.0);
+        return;
+    }
+
     vec4 col = color;
 
     float fog = (isEyeInWater>0) ? 1.-exp(-gl_FogFragCoord * gl_Fog.density):

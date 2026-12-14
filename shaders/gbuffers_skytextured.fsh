@@ -48,6 +48,9 @@ void main()
         col.rgb *= mix(vec3(1.0, 0.93, 0.78), vec3(1.0, 0.70, 0.42), golden);
     }
 
+    //Pixel: from inside water only a faint glow of the sun or moon gets through.
+    if (isEyeInWater == 1) col.rgb *= 0.15;
+
     //Output the result.
     //Pixel: linear output; the final pass converts back to sRGB.
     gl_FragData[0] = vec4(toLinear(col.rgb), col.a);
